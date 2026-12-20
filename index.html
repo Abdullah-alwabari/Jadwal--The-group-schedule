@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadwal</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:#0f172a;color:#e2e8f0;padding:16px}
+h1,h2,h3{margin:0 0 12px}
+.card{background:#1e293b;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+input,select,button{padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:14px;width:100%}
+button{background:#3b82f6;border:none;cursor:pointer;font-weight:bold}
+button:hover{background:#2563eb}
+button.secondary{background:#475569}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:140px}
+.hidden{display:none!important}
+.badge{background:#334155;padding:4px 10px;border-radius:20px;font-size:12px}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:16px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+.member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:#0f172a;margin-bottom:8px}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.member .info{flex:1;min-width:0}
+.member .name{font-weight:bold;font-size:14px}
+.member .email{font-size:11px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis}
+.color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.view-switch{display:flex;gap:6px;background:#0f172a;padding:6px;border-radius:12px;margin-bottom:12px}
+.view-switch button{flex:1;background:transparent;padding:8px;font-size:13px;border-radius:8px}
+.view-switch button.active{background:#3b82f6}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.cal-header .title{font-size:18px;font-weight:bold;text-align:center;flex:1}
+.cal-header button{width:auto;padding:8px 14px}
+.cal-wrapper{display:grid;grid-template-columns:1fr 200px;gap:12px}
+@media(max-width:900px){.cal-wrapper{grid-template-columns:1fr}}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.weekday{text-align:center;color:#94a3b8;font-size:12px;padding:4px}
+.day-cell{background:#0f172a;border-radius:8px;padding:6px;min-height:90px;font-size:12px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.day-cell:hover{border-color:#3b82f6}
+.day-cell.today{border:2px solid #3b82f6}
+.day-cell.other-month{opacity:.35;cursor:default}
+.day-cell .num{color:#94a3b8;margin-bottom:4px;font-weight:bold}
+.day-cell .ev{border-radius:6px;padding:2px 4px;margin-top:2px;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week-col{background:#0f172a;border-radius:8px;padding:6px;min-height:200px;cursor:pointer;border:1px solid transparent;transition:.15s}
+.week-col:hover{border-color:#3b82f6}
+.week-col.today{border:2px solid #3b82f6}
+.week-col .day-head{text-align:center;font-weight:bold;padding-bottom:6px;border-bottom:1px solid #334155;margin-bottom:6px;font-size:12px}
+.week-col .day-head .dnum{font-size:16px;color:#3b82f6}
+.week-col .ev{border-radius:6px;padding:4px;margin-bottom:4px;font-size:11px;color:#fff}
+.week-col .ev .time{font-weight:bold}
+.day-timeline{position:relative;background:#0f172a;border-radius:10px;overflow:hidden}
+.hour-slot{display:flex;border-bottom:1px solid #1e293b;min-height:60px;position:relative}
+.hour-slot:last-child{border-bottom:none}
+.hour-label{width:70px;flex-shrink:0;padding:6px;color:#94a3b8;font-size:12px;border-left:1px solid #334155;text-align:center}
+.hour-content{flex:1;padding:4px;position:relative}
+.hour-content .ev{border-radius:8px;padding:6px 8px;margin-bottom:4px;color:#fff;font-size:12px}
+.hour-content .ev .meta{font-size:11px;opacity:.9;margin-top:2px}
+.now-line{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:5;pointer-events:none}
+.now-line::before{content:'';position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ef4444}
+.side-panel{background:#0f172a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:600px;overflow-y:auto}
+.side-panel h4{margin:0 0 6px;font-size:14px;color:#94a3b8}
+.side-empty{text-align:center;color:#94a3b8;font-size:13px;padding:20px 10px;background:#1e293b;border-radius:8px}
+.side-event{background:#1e293b;border-right:4px solid #3b82f6;border-radius:8px;padding:8px;font-size:12px}
+.side-event .t{font-weight:bold}
+.side-event .m{color:#94a3b8;font-size:11px;margin-top:2px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#1e293b;border-radius:14px;padding:20px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto}
+.modal h3{margin-top:0}
+.close-btn{float:left;background:#475569;width:auto;padding:4px 10px}
+.event-item{background:#0f172a;border-right:4px solid #3b82f6;padding:10px;border-radius:8px;margin-bottom:8px}
+.event-item .meta{font-size:12px;color:#94a3b8;margin-top:4px}
+.event-item .del{background:#ef4444;width:auto;padding:4px 10px;font-size:12px;margin-top:6px}
+.toast{position:fixed;bottom:20px;left:20px;background:#22c55e;color:#fff;padding:12px 18px;border-radius:10px;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+.upload-box{display:flex;align-items:center;gap:12px;background:#0f172a;border:1px dashed #334155;border-radius:10px;padding:12px;margin-top:10px}
+.upload-preview{width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#334155;color:#fff;font-weight:bold;font-size:20px}
+.upload-preview img{width:100%;height:100%;object-fit:cover}
+.upload-box label{flex:1;text-align:center;cursor:pointer;background:#3b82f6;padding:10px;border-radius:10px;font-weight:bold}
+.upload-box input[type=file]{display:none}
+.upload-box .remove-btn{background:#ef4444;width:auto;padding:8px 10px;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+<h1>📅 جدولة طلعات الأهل</h1>
+<p>سجّل دخولك:</p>
+<div class="row">
+<input id="nameInput" placeholder="اسمك">
+<select id="typeSelect">
+<option value="فردي">فردي</option>
+<option value="عائلة">عائلة</option>
+<option value="أصدقاء">أصدقاء</option>
+</select>
+</div>
+<div class="row" style="margin-top:10px" id="groupRow">
+<input id="groupInput" placeholder="رقم أو اسم القروب">
+</div>
+<div class="row" style="margin-top:10px">
+<button type="button" id="loginBtn">دخول</button>
+</div>
+</div>
+
+<div id="app" class="hidden">
+<div class="card">
+<div class="row" style="align-items:center">
+<div>
+<h2 style="margin:0">مرحباً، <span id="userName"></span></h2>
+<span class="badge" id="userGroup"></span>
+<span class="badge" id="userType"></span>
+</div>
+<div style="max-width:150px"><button type="button" class="secondary" onclick="openDataModal()">البيانات</button></div>
+<div style="max-width:150px"><button type="button" class="secondary" onclick="logout()">خروج</button></div>
+</div>
+</div>
+<div class="layout">
+<div class="card">
+<h3>👥 أعضاء القروب</h3>
+<div id="membersList"></div>
+</div>
+<div class="card">
+<div class="view-switch">
+<button type="button" id="btnDay" onclick="setView('day')">يومي</button>
+<button type="button" id="btnWeek" onclick="setView('week')">أسبوعي</button>
+<button type="button" id="btnMonth" class="active" onclick="setView('month')">شهري</button>
+</div>
+<div class="cal-header">
+<button type="button" class="secondary" onclick="shiftPeriod(-1)">◀</button>
+<div class="title" id="calTitle"></div>
+<button type="button" class="secondary" onclick="shiftPeriod(1)">▶</button>
+</div>
+<div class="cal-wrapper">
+<div id="calArea"></div>
+<div class="side-panel" id="sidePanel"></div>
+</div>
+<div style="margin-top:12px;text-align:center">
+<button type="button" onclick="openEventModal()">➕ إضافة موعد</button>
+</div>
+</div>
+</div>
+</div>
+<div class="modal-bg hidden" id="dataModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('dataModal')">✕</button>
+<h3>📋 بياناتي</h3>
+<div class="row">
+<input id="dataPhone" placeholder="رقم الجوال (اختياري)">
+<input id="dataEmail" placeholder="الإيميل (اختياري)">
+</div>
+<div class="upload-box">
+<div class="upload-preview" id="imgPreview">؟</div>
+<label for="imgFile">📷 اختر صورة</label>
+<input type="file" id="imgFile" accept="image/*">
+<button type="button" class="remove-btn" onclick="removeImage()">حذف</button>
+</div>
+<div class="row" style="margin-top:10px;align-items:center">
+<label style="flex:0 0 auto">لوني:</label>
+<input id="dataColor" type="color" style="flex:0 0 80px;padding:2px;height:44px">
+</div>
+<div class="row" style="margin-top:12px">
+<button type="button" onclick="saveData()">حفظ</button>
+</div>
+</div>
+</div>
+
+<div class="modal-bg hidden" id="eventModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('eventModal')">✕</button>
+<h3>➕ إضافة موعد</h3>
+<div class="row">
+<input id="evTitle" placeholder="عنوان الموعد">
+<input id="evDate" type="date">
+<input id="evTime" type="time">
+</div>
+<div class="row" style="margin-top:10px">
+<input id="evPlace" placeholder="المكان (اختياري)">
+</div>
+<div class="row" style="margin-top:12px">
+<button type="button" onclick="addEvent()">إضافة</button>
+</div>
+</div>
+</div>
+
+<div class="modal-bg hidden" id="dayModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('dayModal')">✕</button>
+<h3 id="dayModalTitle"></h3>
+<div id="dayModalList"></div>
+<div class="row" style="margin-top:12px">
+<button type="button" onclick="openEventModalFromDay()">➕ إضافة موعد</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DB_KEY='family_schedule_db_v2';
+var SESSION_KEY='family_schedule_session_v2';
+var PALETTE=['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16'];
+var arabicDays=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var arabicMonths=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+var db=loadDB();
+var currentUser=null;
+var currentDate=new Date();
+var currentView='month';
+var selectedDay=null;
+var tempImage='';
+
+function loadDB(){
+  try{return JSON.parse(localStorage.getItem(DB_KEY))||{users:[],groups:{},events:[]};}
+  catch(e){return{users:[],groups:{},events:[]};}
+}
+function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));}
+function randomColor(){return PALETTE[Math.floor(Math.random()*PALETTE.length)];}
+function fmt(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+var channel=null;
+try{channel=new BroadcastChannel('family_schedule_channel');}catch(e){}
+if(channel){
+  channel.onmessage=function(e){
+    if(e.data&&e.data.type==='DB_UPDATED'){db=loadDB();if(currentUser)render();}
+  };
+}
+window.addEventListener('storage',function(e){
+  if(e.key===DB_KEY){db=loadDB();if(currentUser)render();}
+});
+
+function updateGroupRow(){
+  var t=document.getElementById('typeSelect').value;
+  document.getElementById('groupRow').style.display=(t==='فردي')?'none':'flex';
+}
+
+function login(){
+  var name=document.getElementById('nameInput').value.trim();
+  var type=document.getElementById('typeSelect').value;
+  var group=document.getElementById('groupInput').value.trim();
+  if(!name){alert('اكتب اسمك');return;}
+  if(type==='فردي'){
+    group='فردي-'+name+'-'+Date.now().toString().slice(-4);
+  }else{
+    if(!group){alert('اكتب رقم أو اسم القروب');return;}
+  }
+  if(!db.groups[group]){db.groups[group]={name:group,type:type,members:[]};}
+  var user=null;
+  for(var i=0;i<db.users.length;i++){
+    if(db.users[i].name===name&&db.users[i].group===group){user=db.users[i];break;}
+  }
+  if(!user){
+    user={name:name,group:group,type:type,color:randomColor(),phone:'',email:'',image:'',joined:Date.now()};
+    db.users.push(user);
+    if(db.groups[group].members.indexOf(name)===-1){db.groups[group].members.push(name);}
+  }
+  saveDB();
+  currentUser=user;
+  try{localStorage.setItem(SESSION_KEY,JSON.stringify(user));}catch(e){}
+  if(channel){channel.postMessage({type:'DB_UPDATED'});}
+  enterApp();
+}
+
+function enterApp(){
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('userName').textContent=currentUser.name;
+  document.getElementById('userGroup').textContent='القروب: '+currentUser.group;
+  document.getElementById('userType').textContent=currentUser.type;
+  render();
+}
+
+function logout(){
+  currentUser=null;
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('loginCard').classList.remove('hidden');
+  document.getElementById('nameInput').value='';
+  document.getElementById('groupInput').value='';
+}function openDataModal(){
+  document.getElementById('dataPhone').value=currentUser.phone||'';
+  document.getElementById('dataEmail').value=currentUser.email||'';
+  document.getElementById('dataColor').value=currentUser.color||'#3b82f6';
+  tempImage=currentUser.image||'';
+  updateImagePreview();
+  document.getElementById('dataModal').classList.remove('hidden');
+}
+
+function updateImagePreview(){
+  var box=document.getElementById('imgPreview');
+  if(tempImage){box.innerHTML='<img src="'+tempImage+'" alt="">';}
+  else{box.textContent=(currentUser.name||'؟').charAt(0);}
+}
+
+function onImagePicked(e){
+  var file=e.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){alert('اختر ملف صورة فقط');return;}
+  if(file.size>2*1024*1024){alert('الصورة كبيرة جداً (الحد 2 ميجا)');e.target.value='';return;}
+  var reader=new FileReader();
+  reader.onload=function(){
+    compressImage(reader.result,200,200,0.8,function(compressed){
+      tempImage=compressed;updateImagePreview();
+    });
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+
+function removeImage(){tempImage='';updateImagePreview();}
+
+function compressImage(dataUrl,maxW,maxH,quality,cb){
+  var img=new Image();
+  img.onload=function(){
+    var w=img.width,h=img.height;
+    if(w>maxW||h>maxH){
+      var r=Math.min(maxW/w,maxH/h);
+      w=Math.round(w*r);h=Math.round(h*r);
+    }
+    var c=document.createElement('canvas');
+    c.width=w;c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    cb(c.toDataURL('image/jpeg',quality));
+  };
+  img.onerror=function(){cb(dataUrl);};
+  img.src=dataUrl;
+}
+
+function saveData(){
+  currentUser.phone=document.getElementById('dataPhone').value.trim();
+  currentUser.email=document.getElementById('dataEmail').value.trim();
+  currentUser.image=tempImage;
+  currentUser.color=document.getElementById('dataColor').value;
+  for(var i=0;i<db.users.length;i++){
+    if(db.users[i].name===currentUser.name&&db.users[i].group===currentUser.group){
+      db.users[i]=currentUser;break;
+    }
+  }
+  saveDB();
+  try{localStorage.setItem(SESSION_KEY,JSON.stringify(currentUser));}catch(e){}
+  if(channel){channel.postMessage({type:'DB_UPDATED'});}
+  closeModal('dataModal');
+  render();
+  showToast('✅ تم حفظ البيانات');
+}
+
+function openEventModal(){
+  document.getElementById('evDate').value=fmt(new Date());
+  document.getElementById('evTitle').value='';
+  document.getElementById('evTime').value='';
+  document.getElementById('evPlace').value='';
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function openEventModalFromDay(){
+  closeModal('dayModal');
+  document.getElementById('evDate').value=selectedDay;
+  document.getElementById('evTitle').value='';
+  document.getElementById('evTime').value='';
+  document.getElementById('evPlace').value='';
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function addEvent(){
+  var title=document.getElementById('evTitle').value.trim();
+  var date=document.getElementById('evDate').value;
+  var time=document.getElementById('evTime').value;
+  var place=document.getElementById('evPlace').value.trim();
+  if(!title||!date||!time){alert('اكمل العنوان والتاريخ والوقت');return;}
+  var ev={
+    id:Date.now()+'-'+Math.random().toString(36).slice(2,7),
+    title:title,date:date,time:time,place:place,
+    group:currentUser.group,by:currentUser.name,
+    color:currentUser.color,createdAt:Date.now()
+  };
+  db.events.push(ev);
+  saveDB();
+  if(channel){channel.postMessage({type:'DB_UPDATED'});}
+  closeModal('eventModal');
+  render();
+  showToast('✅ تم إضافة الموعد');
+}
+
+function deleteEvent(id){
+  if(!confirm('حذف الموعد؟'))return;
+  var newEvents=[];
+  for(var i=0;i<db.events.length;i++){
+    if(db.events[i].id!==id)newEvents.push(db.events[i]);
+  }
+  db.events=newEvents;
+  saveDB();
+  if(channel){channel.postMessage({type:'DB_UPDATED'});}
+  render();
+  if(selectedDay)openDayModal(selectedDay);
+}
+
+function eventsOn(dateStr){
+  var result=[];
+  for(var i=0;i<db.events.length;i++){
+    var e=db.events[i];
+    if(e.group===currentUser.group&&e.date===dateStr)result.push(e);
+  }
+  result.sort(function(a,b){return a.time.localeCompare(b.time);});
+  return result;
+}
+
+function setView(v){
+  currentView=v;
+  document.getElementById('btnDay').classList.toggle('active',v==='day');
+  document.getElementById('btnWeek').classList.toggle('active',v==='week');
+  document.getElementById('btnMonth').classList.toggle('active',v==='month');
+  renderCalendar();
+}
+
+function shiftPeriod(delta){
+  if(currentView==='day')currentDate.setDate(currentDate.getDate()+delta);
+  else if(currentView==='week')currentDate.setDate(currentDate.getDate()+delta*7);
+  else currentDate.setMonth(currentDate.getMonth()+delta);
+  renderCalendar();
+}
+
+function render(){
+  if(!currentUser)return;
+  renderMembers();
+  renderCalendar();
+}
+
+function renderMembers(){
+  var group=db.groups[currentUser.group];
+  var list=document.getElementById('membersList');
+  if(!group||!group.members.length){list.innerHTML='<p style="color:#94a3b8">لا يوجد أعضاء</p>';return;}
+  var html='';
+  for(var i=0;i<group.members.length;i++){
+    var name=group.members[i];
+    var u=null;
+    for(var j=0;j<db.users.length;j++){
+      if(db.users[j].name===name&&db.users[j].group===currentUser.group){u=db.users[j];break;}
+    }
+    if(!u)continue;
+    var isMe=u.name===currentUser.name;
+    var avatar=u.image
+      ?'<div class="avatar" style="background:'+u.color+'"><img src="'+u.image+'" alt=""></div>'
+      :'<div class="avatar" style="background:'+u.color+'">'+u.name.charAt(0)+'</div>';
+    html+='<div class="member">'+avatar+
+      '<div class="info"><div class="name">'+u.name+(isMe?' (أنت)':'')+'</div>'+
+      '<div class="email">'+(u.email||u.phone||'')+'</div></div>'+
+      '<div class="color-dot" style="background:'+u.color+'"></div></div>';
+  }
+  list.innerHTML=html;
+}
+
+function renderCalendar(){
+  if(currentView==='month')renderMonth();
+  else if(currentView==='week')renderWeek();
+  else renderDay();
+}
+
+function renderMonth(){
+  var year=currentDate.getFullYear();
+  var month=currentDate.getMonth();
+  document.getElementById('calTitle').textContent=arabicMonths[month]+' '+year;
+  var first=new Date(year,month,1);
+  var startDay=first.getDay();
+  var daysInMonth=new Date(year,month+1,0).getDate();
+  var prevMonthDays=new Date(year,month,0).getDate();
+  var html='<div class="cal-grid">';
+  for(var i=0;i<7;i++)html+='<div class="weekday">'+arabicDays[i]+'</div>';
+  for(var i=startDay-1;i>=0;i--){
+    html+='<div class="day-cell other-month"><div class="num">'+(prevMonthDays-i)+'</div></div>';
+  }
+  var todayStr=fmt(new Date());
+  var monthHasEvents=false;
+  for(var d=1;d<=daysInMonth;d++){
+    var ds=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var evs=eventsOn(ds);
+    if(evs.length)monthHasEvents=true;
+    var isToday=ds===todayStr;
+    html+='<div class="day-cell '+(isToday?'today':'')+'" onclick="openDayModal(\''+ds+'\')">';
+    html+='<div class="num">'+d+'</div>';
+    for(var k=0;k<evs.length&&k<3;k++){
+      var e=evs[k];
+      html+='<div class="ev" style="background:'+e.color+'" title="'+e.title+'">'+e.time+' '+e.title+'</div>';
+    }
+    if(evs.length>3)html+='<div style="font-size:10px;color:#94a3b8;margin-top:2px">+'+(evs.length-3)+' أخرى</div>';
+    html+='</div>';
+  }
+  var totalCells=startDay+daysInMonth;
+  var remaining=(7-(totalCells%7))%7;
+  for(var i=1;i<=remaining;i++){
+    html+='<div class="day-cell other-month"><div class="num">'+i+'</div></div>';
+  }
+  html+='</div>';
+  document.getElementById('calArea').innerHTML=html;
+  if(!monthHasEvents){
+    document.getElementById('sidePanel').innerHTML='<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد في هذا الشهر</div>';
+  }else{
+    var all=[];
+    for(var d=1;d<=daysInMonth;d++){
+      var ds=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var evs=eventsOn(ds);
+      for(var k=0;k<evs.length;k++)all.push(evs[k]);
+    }
+    var side='<h4>📌 مواعيد الشهر ('+all.length+')</h4>';
+    for(var i=0;i<all.length;i++){
+      var e=all[i];
+      side+='<div class="side-event" style="border-right-color:'+e.color+'">'+
+        '<div class="t">'+e.title+'</div>'+
+        '<div class="m">'+e.date.slice(8)+' '+arabicMonths[month]+' • '+e.time+'</div></div>';
+    }
+    document.getElementById('sidePanel').innerHTML=side;
+  }
+}
+
+function renderWeek(){
+  var start=new Date(currentDate);
+  start.setDate(start.getDate()-start.getDay());
+  var end=new Date(start);
+  end.setDate(start.getDate()+6);
+  document.getElementById('calTitle').textContent=
+    start.getDate()+' '+arabicMonths[start.getMonth()]+' - '+
+    end.getDate()+' '+arabicMonths[end.getMonth()]+' '+end.getFullYear();
+  var todayStr=fmt(new Date());
+  var html='<div class="week-grid">';
+  var weekHasEvents=false;
+  for(var i=0;i<7;i++){
+    var d=new Date(start);
+    d.setDate(start.getDate()+i);
+    var ds=fmt(d);
+    var evs=eventsOn(ds);
+    if(evs.length)weekHasEvents=true;
+    var isToday=ds===todayStr;
+    html+='<div class="week-col '+(isToday?'today':'')+'" onclick="goToDay(\''+ds+'\')">';
+    html+='<div class="day-head"><div>'+arabicDays[i]+'</div><div class="dnum">'+d.getDate()+'</div></div>';
+    for(var k=0;k<evs.length;k++){
+      var e=evs[k];
+      html+='<div class="ev" style="background:'+e.color+'"><div class="time">'+e.time+'</div><div>'+e.title+'</div></div>';
+    }
+    html+='</div>';
+  }
+  html+='</div>';
+  document.getElementById('calArea').innerHTML=html;
+  if(!weekHasEvents){
+    document.getElementById('sidePanel').innerHTML='<h4>📌 مواعيد الأسبوع</h4><div class="side-empty">لا توجد مواعيد في هذا الأسبوع</div>';
+  }else{
+    var all=[];
+    for(var i=0;i<7;i++){
+      var d=new Date(start);d.setDate(start.getDate()+i);
+      var ds=fmt(d);
+      var evs=eventsOn(ds);
+      for(var k=0;k<evs.length;k++){
+        var e=evs[k];
+        all.push({title:e.title,time:e.time,color:e.color,day:arabicDays[i],dnum:d.getDate()});
+      }
+    }
+    var side='<h4>📌 مواعيد الأسبوع ('+all.length+')</h4>';
+    for(var i=0;i<all.length;i++){
+      var e=all[i];
+      side+='<div class="side-event" style="border-right-color:'+e.color+'">'+
+        '<div class="t">'+e.title+'</div>'+
+        '<div class="m">'+e.day+' '+e.dnum+' • '+e.time+'</div></div>';
+    }
+    document.getElementById('sidePanel').innerHTML=side;
+  }
+}
+
+function goToDay(ds){
+  var parts=ds.split('-');
+  currentDate=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  currentView='day';
+  document.getElementById('btnDay').classList.add('active');
+  document.getElementById('btnWeek').classList.remove('active');
+  document.getElementById('btnMonth').classList.remove('active');
+  renderCalendar();
+}
+
+function renderDay(){
+  var ds=fmt(currentDate);
+  var d=new Date(currentDate);
+  document.getElementById('calTitle').textContent=
+    arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
+  var evs=eventsOn(ds);
+  var now=new Date();
+  var isToday=ds===fmt(now);
+  var nowHour=now.getHours()+now.getMinutes()/60;
+  var startHour=6;
+  var endHour=23;
+  var html='<div class="day-timeline">';
+  for(var h=startHour;h<=endHour;h++){
+    html+='<div class="hour-slot"><div class="hour-label">'+String(h).padStart(2,'0')+':00</div><div class="hour-content">';
+    for(var k=0;k<evs.length;k++){
+      var e=evs[k];
+      var evHour=parseInt(e.time.split(':')[0]);
+      if(evHour===h){
+        html+='<div class="ev" style="background:'+e.color+'"><strong>'+e.title+'</strong>'+
+          '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+e.by+'</div></div>';
+      }
+    }
+    if(isToday&&Math.floor(nowHour)===h){
+      var topPercent=((nowHour-h)*60);
+      html+='<div class="now-line" style="top:'+topPercent+'px"></div>';
+    }
+    html+='</div></div>';
+  }
+  html+='</div>';
+  document.getElementById('calArea').innerHTML=html;
+  if(evs.length===0){
+    document.getElementById('sidePanel').innerHTML='<h4>📌 مواعيد اليوم</h4><div class="side-empty">لا توجد مواعيد في هذا اليوم</div>';
+  }else{
+    var side='<h4>📌 مواعيد اليوم ('+evs.length+')</h4>';
+    for(var i=0;i<evs.length;i++){
+      var e=evs[i];
+      side+='<div class="side-event" style="border-right-color:'+e.color+'">'+
+        '<div class="t">'+e.title+'</div>'+
+        '<div class="m">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+e.by+'</div></div>';
+    }
+    document.getElementById('sidePanel').innerHTML=side;
+  }
+}
+
+function openDayModal(dateStr){
+  selectedDay=dateStr;
+  var d=new Date(dateStr+'T00:00:00');
+  document.getElementById('dayModalTitle').textContent=
+    arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
+  var evs=eventsOn(dateStr);
+  var list=document.getElementById('dayModalList');
+  if(!evs.length){
+    list.innerHTML='<p style="color:#94a3b8">لا توجد مواعيد في هذا اليوم</p>';
+  }else{
+    var html='';
+    for(var i=0;i<evs.length;i++){
+      var e=evs[i];
+      var canDelete=e.by===currentUser.name;
+      html+='<div class="event-item" style="border-right-color:'+e.color+'">'+
+        '<strong>'+e.title+'</strong>'+
+        '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+e.by+'</div>'+
+        (canDelete?'<button type="button" class="del" onclick="deleteEvent(\''+e.id+'\')">حذف</button>':'')+
+        '</div>';
+    }
+    list.innerHTML=html;
+  }
+  document.getElementById('dayModal').classList.remove('hidden');
+}
+
+window.addEventListener('load',function(){
+  document.getElementById('typeSelect').addEventListener('change',updateGroupRow);
+  document.getElementById('loginBtn').addEventListener('click',login);
+  document.getElementById('imgFile').addEventListener('change',onImagePicked);
+  updateGroupRow();
+  var s=localStorage.getItem(SESSION_KEY);
+  if(s){
+    try{
+      var parsed=JSON.parse(s);
+      var fresh=null;
+      for(var i=0;i<db.users.length;i++){
+        if(db.users[i].name===parsed.name&&db.users[i].group===parsed.group){fresh=db.users[i];break;}
+      }
+      if(fresh){currentUser=fresh;enterApp();}
+      else{localStorage.removeItem(SESSION_KEY);}
+    }catch(e){localStorage.removeItem(SESSION_KEY);}
+  }
+});
+</script>
+</body>
+</html>
