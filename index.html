@@ -97,17 +97,33 @@ button.danger{background:var(--danger)}
 .type-btn{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8px 4px;border-radius:8px;font-size:12px;cursor:pointer;text-align:center}
 .type-btn:hover{border-color:var(--accent)}
 .type-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sub-buttons{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-bottom:12px;padding:10px;background:var(--input);border-radius:10px}
+.sub-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:12px;cursor:pointer}
+.sub-btn:hover{border-color:var(--accent);background:var(--accent);color:#fff}
 .share-box{background:var(--input);border-radius:10px;padding:10px;margin-top:10px;font-size:12px;word-break:break-all}
 .share-box .link{color:var(--accent);cursor:pointer;text-decoration:underline}
 .msg-item{background:var(--input);border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}
 .msg-item .who{font-weight:bold;font-size:12px}
 .msg-item .when{color:var(--muted);font-size:10px;margin-top:2px}
+
+/* شات واتساب */
+.chat-wrap{display:flex;flex-direction:column;height:60vh;background:var(--input);border-radius:12px;overflow:hidden}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.chat-bubble{max-width:75%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.4;position:relative;word-wrap:break-word}
+.chat-bubble.me{align-self:flex-start;background:#2563eb;color:#fff;border-bottom-right-radius:4px}
+.chat-bubble.other{align-self:flex-end;background:var(--card);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--border)}
+.chat-bubble .sender{font-size:11px;font-weight:bold;margin-bottom:2px;opacity:.9}
+.chat-bubble .time{font-size:10px;opacity:.7;margin-top:3px;text-align:left}
+.chat-input-row{display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid var(--border)}
+.chat-input-row input{flex:1;border-radius:20px;padding:10px 14px}
+.chat-input-row button{width:auto;border-radius:20px;padding:10px 18px}
+.chat-empty{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 </style>
 </head>
 <body>
 
 <div class="card" id="loginCard">
-<h1>📅 جدولة طلعات الأهل</h1>
+<h1>📅 Jadwil</h1>
 <p>سجّل دخولك:</p>
 <div class="row">
 <input id="nameInput" placeholder="اسمك">
@@ -159,11 +175,13 @@ button.danger{background:var(--danger)}
 
 <div class="type-buttons">
 <button type="button" class="type-btn" data-type="أعراس وعزائم" onclick="openEventModal('أعراس وعزائم')">🎉 أعراس وعزائم</button>
-<button type="button" class="type-btn" data-type="رياضات" onclick="openEventModal('رياضات')">⚽ رياضات</button>
+<button type="button" class="type-btn" data-type="رياضات" onclick="showSubTypes('رياضات')">⚽ رياضات</button>
 <button type="button" class="type-btn" data-type="موعد عمل" onclick="openEventModal('موعد عمل')">💼 موعد عمل</button>
-<button type="button" class="type-btn" data-type="طلعات" onclick="openEventModal('طلعات')">🏕️ طلعات</button>
-<button type="button" class="type-btn" data-type="ترفيه" onclick="openEventModal('ترفيه')">🎮 ترفيه</button>
+<button type="button" class="type-btn" data-type="طلعات" onclick="showSubTypes('طلعات')">🏕️ طلعات</button>
+<button type="button" class="type-btn" data-type="ترفيه" onclick="showSubTypes('ترفيه')">🎮 ترفيه</button>
 </div>
+
+<div id="subTypesPanel" class="sub-buttons hidden"></div>
 
 <div class="cal-header">
 <button type="button" class="secondary" onclick="shiftPeriod(-1)">◀</button>
@@ -283,15 +301,17 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة الرسائل -->
+<!-- نافذة الرسائل (شات) -->
 <div class="modal-bg hidden" id="messagesModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('messagesModal')">✕</button>
 <h3>💬 مراسلة القروب</h3>
-<div id="messagesList" style="max-height:300px;overflow-y:auto;margin-bottom:10px"></div>
-<div class="row">
+<div class="chat-wrap">
+<div class="chat-messages" id="messagesList"></div>
+<div class="chat-input-row">
 <input id="msgInput" placeholder="اكتب رسالتك...">
 <button type="button" onclick="sendMessage()">إرسال</button>
+</div>
 </div>
 </div>
 </div>
@@ -319,6 +339,12 @@ const PALETTE = ['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#1
 const arabicDays = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const arabicMonths = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
+const SUB_TYPES = {
+  'رياضات': ['كرة القدم', 'البادل', 'التنس', 'السلة', 'السباحة'],
+  'طلعات': ['بر', 'بحر', 'مخيم', 'مشي', 'رحلة'],
+  'ترفيه': ['سينما', 'مطعم', 'ألعاب', 'قهوة', 'حديقة']
+};
+
 let currentUser = null;
 let currentDate = new Date();
 let currentView = 'month';
@@ -339,7 +365,6 @@ function updateGroupRow() {
   document.getElementById('passRow').style.display = (t === 'فردي') ? 'none' : 'flex';
 }
 
-// ============ الثيم ============
 function applyTheme(theme) {
   currentTheme = theme;
   if (theme === 'light') document.body.classList.add('light');
@@ -350,7 +375,6 @@ function applyTheme(theme) {
 }
 function setTheme(theme) { applyTheme(theme); }
 
-// ============ تسجيل الدخول ============
 async function login() {
   const name = document.getElementById('nameInput').value.trim();
   const type = document.getElementById('typeSelect').value;
@@ -364,7 +388,6 @@ async function login() {
     if (!group) { alert('اكتب رقم أو اسم القروب'); return; }
   }
 
-  // التحقق من كلمة مرور القروب
   if (type !== 'فردي') {
     const metaRef = ref(db, 'groups/' + group + '/meta');
     const metaSnap = await get(metaRef);
@@ -426,7 +449,6 @@ function logout() {
   document.getElementById('passInput').value = '';
 }
 
-// ============ البيانات ============
 function openDataModal() {
   document.getElementById('dataPhone').value = currentUser.phone || '';
   document.getElementById('dataEmail').value = currentUser.email || '';
@@ -485,7 +507,6 @@ async function saveData() {
   showToast('✅ تم حفظ البيانات');
 }
 
-// ============ الإعدادات ============
 function openSettingsModal() {
   document.getElementById('groupPassInput').value = groupData.meta.password || '';
   const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentUser.group);
@@ -504,14 +525,48 @@ function copyShareLink() {
   navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط'));
 }
 
+// ============ قوائم النشاطات الفرعية ============
+function showSubTypes(type) {
+  const panel = document.getElementById('subTypesPanel');
+  if (panel.dataset.current === type && !panel.classList.contains('hidden')) {
+    panel.classList.add('hidden');
+    panel.dataset.current = '';
+    return;
+  }
+  const subs = SUB_TYPES[type] || [];
+  if (!subs.length) { openEventModal(type); return; }
+  panel.innerHTML = subs.map(s =>
+    '<button type="button" class="sub-btn" onclick="window._pickSub(\'' + s + '\')">' + s + '</button>'
+  ).join('');
+  panel.dataset.current = type;
+  panel.classList.remove('hidden');
+  // تحديث زر النشاط النشط
+  document.querySelectorAll('.type-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.type === type);
+  });
+}
+function pickSub(sub) {
+  const panel = document.getElementById('subTypesPanel');
+  const type = panel.dataset.current || '';
+  panel.classList.add('hidden');
+  panel.dataset.current = '';
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  openEventModal(type, sub);
+}
+
 // ============ المواعيد ============
-function openEventModal(type) {
+function openEventModal(type, subType) {
   document.getElementById('evDate').value = fmt(new Date());
-  document.getElementById('evTitle').value = type || '';
+  document.getElementById('evTitle').value = subType ? subType : (type || '');
   document.getElementById('evTime').value = '';
   document.getElementById('evPlace').value = '';
   document.getElementById('evDesc').value = '';
-  if (type) document.getElementById('evType').value = type;
+  if (type) {
+    // إذا النوع من القوائم الفرعية، نحطه في evType
+    const select = document.getElementById('evType');
+    const exists = Array.from(select.options).some(o => o.value === type);
+    if (exists) select.value = type;
+  }
   document.getElementById('eventModal').classList.remove('hidden');
 }
 function openEventModalFromDay() {
@@ -554,7 +609,7 @@ function eventsOn(dateStr) {
   return result;
 }
 
-// ============ الرسائل ============
+// ============ الشات ============
 function openMessagesModal() {
   renderMessages();
   document.getElementById('messagesModal').classList.remove('hidden');
@@ -562,17 +617,28 @@ function openMessagesModal() {
 function renderMessages() {
   const list = document.getElementById('messagesList');
   const msgs = Object.values(groupData.messages || {}).sort((a,b) => a.createdAt - b.createdAt);
-  if (!msgs.length) { list.innerHTML = '<p style="color:var(--muted)">لا توجد رسائل</p>'; return; }
+  if (!msgs.length) {
+    list.innerHTML = '<div class="chat-empty">لا توجد رسائل بعد. ابدأ المحادثة!</div>';
+    return;
+  }
   list.innerHTML = msgs.map(m => {
+    const isMe = m.by === currentUser.name;
     const u = groupData.users[m.by];
     const color = u ? u.color : '#3b82f6';
     const d = new Date(m.createdAt);
-    return '<div class="msg-item" style="border-right:3px solid '+color+'">'+
-      '<div class="who">'+m.by+'</div>'+
-      '<div>'+m.text+'</div>'+
-      '<div class="when">'+d.toLocaleString('ar')+'</div></div>';
+    const time = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+    const bubbleClass = isMe ? 'me' : 'other';
+    const senderHtml = isMe ? '' : '<div class="sender" style="color:'+color+'">'+m.by+'</div>';
+    return '<div class="chat-bubble '+bubbleClass+'">'+
+      senderHtml +
+      '<div>'+escapeHtml(m.text)+'</div>'+
+      '<div class="time">'+time+'</div>'+
+      '</div>';
   }).join('');
   list.scrollTop = list.scrollHeight;
+}
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 async function sendMessage() {
   const input = document.getElementById('msgInput');
@@ -631,7 +697,6 @@ function renderCalendar() {
   else renderDay();
 }
 
-// ============ عرض شهري ============
 function renderMonth() {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -663,31 +728,25 @@ function renderMonth() {
   for (let i = 1; i <= remaining; i++) html += '<div class="day-cell other-month"><div class="num">'+i+'</div></div>';
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
-  renderSidePanel(monthHasEvents, (all) => {
-    if (!monthHasEvents) return '<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد في هذا الشهر</div>';
-    let side = '<h4>📌 مواعيد الشهر ('+all.length+')</h4>';
-    all.forEach(e => { side += sideEvent(e, e.date.slice(8)+' '+arabicMonths[month]); });
-    return side;
-  }, () => {
+  if (!monthHasEvents) {
+    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد في هذا الشهر</div>';
+  } else {
     const all = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
       eventsOn(ds).forEach(e => all.push(e));
     }
-    return all;
-  });
+    let side = '<h4>📌 مواعيد الشهر ('+all.length+')</h4>';
+    all.forEach(e => { side += sideEvent(e, e.date.slice(8)+' '+arabicMonths[month]); });
+    document.getElementById('sidePanel').innerHTML = side;
+  }
 }
 function sideEvent(e, dateLabel) {
   return '<div class="side-event" style="border-right-color:'+e.color+'">'+
     '<div class="t">'+e.title+'</div>'+
     '<div class="m">'+dateLabel+' • '+e.time+(e.place?' • 📍 '+e.place:'')+'</div></div>';
 }
-function renderSidePanel(hasEvents, builder, collector) {
-  if (!hasEvents) { document.getElementById('sidePanel').innerHTML = builder([]); return; }
-  document.getElementById('sidePanel').innerHTML = builder(collector());
-}
 
-// ============ عرض أسبوعي ============
 function renderWeek() {
   const start = new Date(currentDate);
   start.setDate(start.getDate() - start.getDay());
@@ -735,7 +794,6 @@ function goToDay(ds) {
   renderCalendar();
 }
 
-// ============ عرض يومي ============
 function renderDay() {
   const ds = fmt(currentDate);
   const d = new Date(currentDate);
@@ -773,7 +831,6 @@ function renderDay() {
   }
 }
 
-// ============ نافذة اليوم ============
 function openDayModal(dateStr) {
   selectedDay = dateStr;
   const d = new Date(dateStr+'T00:00:00');
@@ -799,10 +856,10 @@ function openDayModal(dateStr) {
   document.getElementById('dayModal').classList.remove('hidden');
 }
 
-// ============ ربط الدوال بـ window ============
 window._openDay = openDayModal;
 window._goDay = goToDay;
 window._delEvent = deleteEvent;
+window._pickSub = pickSub;
 window.openDataModal = openDataModal;
 window.openSettingsModal = openSettingsModal;
 window.openMessagesModal = openMessagesModal;
@@ -819,21 +876,19 @@ window.setTheme = setTheme;
 window.saveGroupPassword = saveGroupPassword;
 window.copyShareLink = copyShareLink;
 window.sendMessage = sendMessage;
+window.showSubTypes = showSubTypes;
 
-// ============ التهيئة ============
 window.addEventListener('load', () => {
   document.getElementById('typeSelect').addEventListener('change', updateGroupRow);
   document.getElementById('loginBtn').addEventListener('click', login);
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
   updateGroupRow();
 
-  // الثيم المحفوظ
   try {
     const savedTheme = localStorage.getItem('family_schedule_theme');
     applyTheme(savedTheme || 'dark');
   } catch(e) { applyTheme('dark'); }
 
-  // رابط الدخول عبر ?group=
   const params = new URLSearchParams(location.search);
   const groupFromUrl = params.get('group');
   if (groupFromUrl) {
@@ -842,7 +897,6 @@ window.addEventListener('load', () => {
     updateGroupRow();
   }
 
-  // استرجاع الجلسة
   try {
     const saved = localStorage.getItem('family_schedule_user');
     if (saved) {
