@@ -105,8 +105,6 @@ button.danger{background:var(--danger)}
 .msg-item{background:var(--input);border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}
 .msg-item .who{font-weight:bold;font-size:12px}
 .msg-item .when{color:var(--muted);font-size:10px;margin-top:2px}
-
-/* شات واتساب */
 .chat-wrap{display:flex;flex-direction:column;height:60vh;background:var(--input);border-radius:12px;overflow:hidden}
 .chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
 .chat-bubble{max-width:75%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.4;position:relative;word-wrap:break-word}
@@ -199,7 +197,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة البيانات -->
 <div class="modal-bg hidden" id="dataModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dataModal')">✕</button>
@@ -224,7 +221,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة الإعدادات -->
 <div class="modal-bg hidden" id="settingsModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('settingsModal')">✕</button>
@@ -257,7 +253,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة إضافة موعد -->
 <div class="modal-bg hidden" id="eventModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('eventModal')">✕</button>
@@ -289,7 +284,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة عرض مواعيد يوم -->
 <div class="modal-bg hidden" id="dayModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dayModal')">✕</button>
@@ -301,7 +295,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة الرسائل (شات) -->
 <div class="modal-bg hidden" id="messagesModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('messagesModal')">✕</button>
@@ -341,7 +334,7 @@ const arabicMonths = ['يناير','فبراير','مارس','أبريل','ما�
 
 const SUB_TYPES = {
   'رياضات': ['كرة القدم', 'البادل', 'التنس', 'السلة', 'السباحة'],
-  'طلعات': ['بر', 'بحر', 'مخيم', 'مشي', 'رحلة'],
+  'طلعات': ['مول (مجمع تجاري)', 'زيارة الأهل', 'بر', 'بحر', 'مخيم'],
   'ترفيه': ['سينما', 'مطعم', 'ألعاب', 'قهوة', 'حديقة']
 };
 
@@ -525,7 +518,6 @@ function copyShareLink() {
   navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط'));
 }
 
-// ============ قوائم النشاطات الفرعية ============
 function showSubTypes(type) {
   const panel = document.getElementById('subTypesPanel');
   if (panel.dataset.current === type && !panel.classList.contains('hidden')) {
@@ -540,7 +532,6 @@ function showSubTypes(type) {
   ).join('');
   panel.dataset.current = type;
   panel.classList.remove('hidden');
-  // تحديث زر النشاط النشط
   document.querySelectorAll('.type-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.type === type);
   });
@@ -554,7 +545,6 @@ function pickSub(sub) {
   openEventModal(type, sub);
 }
 
-// ============ المواعيد ============
 function openEventModal(type, subType) {
   document.getElementById('evDate').value = fmt(new Date());
   document.getElementById('evTitle').value = subType ? subType : (type || '');
@@ -562,7 +552,6 @@ function openEventModal(type, subType) {
   document.getElementById('evPlace').value = '';
   document.getElementById('evDesc').value = '';
   if (type) {
-    // إذا النوع من القوائم الفرعية، نحطه في evType
     const select = document.getElementById('evType');
     const exists = Array.from(select.options).some(o => o.value === type);
     if (exists) select.value = type;
@@ -609,7 +598,6 @@ function eventsOn(dateStr) {
   return result;
 }
 
-// ============ الشات ============
 function openMessagesModal() {
   renderMessages();
   document.getElementById('messagesModal').classList.remove('hidden');
@@ -652,7 +640,6 @@ async function sendMessage() {
   renderMessages();
 }
 
-// ============ التنقل ============
 function setView(v) {
   currentView = v;
   document.getElementById('btnDay').classList.toggle('active', v === 'day');
