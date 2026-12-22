@@ -3,84 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>جدولة طلعات الأهل</title>
+<title>Jadwil</title>
 <style>
+:root{
+  --bg:#0f172a; --card:#1e293b; --input:#0f172a; --border:#334155;
+  --text:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --accent2:#2563eb;
+  --danger:#ef4444; --success:#22c55e;
+}
+body.light{
+  --bg:#f1f5f9; --card:#ffffff; --input:#f8fafc; --border:#cbd5e1;
+  --text:#0f172a; --muted:#64748b; --accent:#2563eb; --accent2:#1d4ed8;
+}
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-body{margin:0;background:#0f172a;color:#e2e8f0;padding:16px}
+body{margin:0;background:var(--bg);color:var(--text);padding:16px;transition:.2s}
 h1,h2,h3{margin:0 0 12px}
-.card{background:#1e293b;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-input,select,button{padding:10px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:14px;width:100%}
-button{background:#3b82f6;border:none;cursor:pointer;font-weight:bold}
-button:hover{background:#2563eb}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+input,select,button,textarea{padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:14px;width:100%}
+button{background:var(--accent);border:none;cursor:pointer;font-weight:bold;color:#fff;transition:.2s}
+button:hover{background:var(--accent2)}
 button.secondary{background:#475569}
+button.danger{background:var(--danger)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1;min-width:140px}
 .hidden{display:none!important}
-.badge{background:#334155;padding:4px 10px;border-radius:20px;font-size:12px}
+.badge{background:var(--border);padding:4px 10px;border-radius:20px;font-size:12px}
 .layout{display:grid;grid-template-columns:280px 1fr;gap:16px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}}
-.member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:#0f172a;margin-bottom:8px}
+.member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--input);margin-bottom:8px}
 .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;flex-shrink:0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .member .info{flex:1;min-width:0}
 .member .name{font-weight:bold;font-size:14px}
-.member .email{font-size:11px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis}
+.member .email{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .color-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
-.view-switch{display:flex;gap:6px;background:#0f172a;padding:6px;border-radius:12px;margin-bottom:12px}
-.view-switch button{flex:1;background:transparent;padding:8px;font-size:13px;border-radius:8px}
-.view-switch button.active{background:#3b82f6}
+.view-switch{display:flex;gap:6px;background:var(--input);padding:6px;border-radius:12px;margin-bottom:12px}
+.view-switch button{flex:1;background:transparent;padding:8px;font-size:13px;border-radius:8px;color:var(--text)}
+.view-switch button.active{background:var(--accent)}
 .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
 .cal-header .title{font-size:18px;font-weight:bold;text-align:center;flex:1}
 .cal-header button{width:auto;padding:8px 14px}
 .cal-wrapper{display:grid;grid-template-columns:1fr 200px;gap:12px}
 @media(max-width:900px){.cal-wrapper{grid-template-columns:1fr}}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.weekday{text-align:center;color:#94a3b8;font-size:12px;padding:4px}
-.day-cell{background:#0f172a;border-radius:8px;padding:6px;min-height:90px;font-size:12px;cursor:pointer;transition:.15s;border:1px solid transparent}
-.day-cell:hover{border-color:#3b82f6}
-.day-cell.today{border:2px solid #3b82f6}
+.weekday{text-align:center;color:var(--muted);font-size:12px;padding:4px}
+.day-cell{background:var(--input);border-radius:8px;padding:6px;min-height:90px;font-size:12px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.day-cell:hover{border-color:var(--accent)}
+.day-cell.today{border:2px solid var(--accent)}
 .day-cell.other-month{opacity:.35;cursor:default}
-.day-cell .num{color:#94a3b8;margin-bottom:4px;font-weight:bold}
+.day-cell .num{color:var(--muted);margin-bottom:4px;font-weight:bold}
 .day-cell .ev{border-radius:6px;padding:2px 4px;margin-top:2px;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.week-col{background:#0f172a;border-radius:8px;padding:6px;min-height:200px;cursor:pointer;border:1px solid transparent;transition:.15s}
-.week-col:hover{border-color:#3b82f6}
-.week-col.today{border:2px solid #3b82f6}
-.week-col .day-head{text-align:center;font-weight:bold;padding-bottom:6px;border-bottom:1px solid #334155;margin-bottom:6px;font-size:12px}
-.week-col .day-head .dnum{font-size:16px;color:#3b82f6}
+.week-col{background:var(--input);border-radius:8px;padding:6px;min-height:200px;cursor:pointer;border:1px solid transparent;transition:.15s}
+.week-col:hover{border-color:var(--accent)}
+.week-col.today{border:2px solid var(--accent)}
+.week-col .day-head{text-align:center;font-weight:bold;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:6px;font-size:12px}
+.week-col .day-head .dnum{font-size:16px;color:var(--accent)}
 .week-col .ev{border-radius:6px;padding:4px;margin-bottom:4px;font-size:11px;color:#fff}
 .week-col .ev .time{font-weight:bold}
-.day-timeline{position:relative;background:#0f172a;border-radius:10px;overflow:hidden}
-.hour-slot{display:flex;border-bottom:1px solid #1e293b;min-height:60px;position:relative}
+.day-timeline{position:relative;background:var(--input);border-radius:10px;overflow:hidden}
+.hour-slot{display:flex;border-bottom:1px solid var(--card);min-height:60px;position:relative}
 .hour-slot:last-child{border-bottom:none}
-.hour-label{width:70px;flex-shrink:0;padding:6px;color:#94a3b8;font-size:12px;border-left:1px solid #334155;text-align:center}
+.hour-label{width:70px;flex-shrink:0;padding:6px;color:var(--muted);font-size:12px;border-left:1px solid var(--border);text-align:center}
 .hour-content{flex:1;padding:4px;position:relative}
 .hour-content .ev{border-radius:8px;padding:6px 8px;margin-bottom:4px;color:#fff;font-size:12px}
 .hour-content .ev .meta{font-size:11px;opacity:.9;margin-top:2px}
-.now-line{position:absolute;left:0;right:0;height:2px;background:#ef4444;z-index:5;pointer-events:none}
-.now-line::before{content:'';position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ef4444}
-.side-panel{background:#0f172a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:600px;overflow-y:auto}
-.side-panel h4{margin:0 0 6px;font-size:14px;color:#94a3b8}
-.side-empty{text-align:center;color:#94a3b8;font-size:13px;padding:20px 10px;background:#1e293b;border-radius:8px}
-.side-event{background:#1e293b;border-right:4px solid #3b82f6;border-radius:8px;padding:8px;font-size:12px}
+.now-line{position:absolute;left:0;right:0;height:2px;background:var(--danger);z-index:5;pointer-events:none}
+.now-line::before{content:'';position:absolute;right:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--danger)}
+.side-panel{background:var(--input);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:600px;overflow-y:auto}
+.side-panel h4{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.side-empty{text-align:center;color:var(--muted);font-size:13px;padding:20px 10px;background:var(--card);border-radius:8px}
+.side-event{background:var(--card);border-right:4px solid var(--accent);border-radius:8px;padding:8px;font-size:12px}
 .side-event .t{font-weight:bold}
-.side-event .m{color:#94a3b8;font-size:11px;margin-top:2px}
+.side-event .m{color:var(--muted);font-size:11px;margin-top:2px}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
-.modal{background:#1e293b;border-radius:14px;padding:20px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto}
+.modal{background:var(--card);border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto}
 .modal h3{margin-top:0}
 .close-btn{float:left;background:#475569;width:auto;padding:4px 10px}
-.event-item{background:#0f172a;border-right:4px solid #3b82f6;padding:10px;border-radius:8px;margin-bottom:8px}
-.event-item .meta{font-size:12px;color:#94a3b8;margin-top:4px}
-.event-item .del{background:#ef4444;width:auto;padding:4px 10px;font-size:12px;margin-top:6px}
-.toast{position:fixed;bottom:20px;left:20px;background:#22c55e;color:#fff;padding:12px 18px;border-radius:10px;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.event-item{background:var(--input);border-right:4px solid var(--accent);padding:10px;border-radius:8px;margin-bottom:8px}
+.event-item .meta{font-size:12px;color:var(--muted);margin-top:4px}
+.event-item .desc{font-size:12px;color:var(--muted);margin-top:4px;white-space:pre-wrap}
+.event-item .del{background:var(--danger);width:auto;padding:4px 10px;font-size:12px;margin-top:6px}
+.toast{position:fixed;bottom:20px;left:20px;background:var(--success);color:#fff;padding:12px 18px;border-radius:10px;z-index:999;opacity:0;transition:.3s;pointer-events:none}
 .toast.show{opacity:1}
-.upload-box{display:flex;align-items:center;gap:12px;background:#0f172a;border:1px dashed #334155;border-radius:10px;padding:12px;margin-top:10px}
-.upload-preview{width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#334155;color:#fff;font-weight:bold;font-size:20px}
+.upload-box{display:flex;align-items:center;gap:12px;background:var(--input);border:1px dashed var(--border);border-radius:10px;padding:12px;margin-top:10px}
+.upload-preview{width:64px;height:64px;border-radius:50%;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--border);color:#fff;font-weight:bold;font-size:20px}
 .upload-preview img{width:100%;height:100%;object-fit:cover}
-.upload-box label{flex:1;text-align:center;cursor:pointer;background:#3b82f6;padding:10px;border-radius:10px;font-weight:bold}
+.upload-box label{flex:1;text-align:center;cursor:pointer;background:var(--accent);padding:10px;border-radius:10px;font-weight:bold;color:#fff}
 .upload-box input[type=file]{display:none}
-.upload-box .remove-btn{background:#ef4444;width:auto;padding:8px 10px;font-size:12px}
-.loading{text-align:center;padding:20px;color:#94a3b8}
+.upload-box .remove-btn{background:var(--danger);width:auto;padding:8px 10px;font-size:12px}
+.loading{text-align:center;padding:20px;color:var(--muted)}
+.type-buttons{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+@media(max-width:700px){.type-buttons{grid-template-columns:repeat(2,1fr)}}
+.type-btn{background:var(--input);border:1px solid var(--border);color:var(--text);padding:8px 4px;border-radius:8px;font-size:12px;cursor:pointer;text-align:center}
+.type-btn:hover{border-color:var(--accent)}
+.type-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.share-box{background:var(--input);border-radius:10px;padding:10px;margin-top:10px;font-size:12px;word-break:break-all}
+.share-box .link{color:var(--accent);cursor:pointer;text-decoration:underline}
+.msg-item{background:var(--input);border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}
+.msg-item .who{font-weight:bold;font-size:12px}
+.msg-item .when{color:var(--muted);font-size:10px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -99,10 +120,13 @@ button.secondary{background:#475569}
 <div class="row" style="margin-top:10px" id="groupRow">
 <input id="groupInput" placeholder="رقم أو اسم القروب">
 </div>
+<div class="row" style="margin-top:10px" id="passRow">
+<input id="passInput" type="password" placeholder="كلمة مرور القروب (إذا وجدت)">
+</div>
 <div class="row" style="margin-top:10px">
 <button type="button" id="loginBtn">دخول</button>
 </div>
-<p style="font-size:12px;color:#94a3b8;margin-top:10px">
+<p style="font-size:12px;color:var(--muted);margin-top:10px">
 لو اخترت "فردي" بينشأ لك قروب خاص تلقائياً. لو "عائلة" أو "أصدقاء" اكتب رقم/اسم القروب.
 </p>
 </div>
@@ -115,8 +139,10 @@ button.secondary{background:#475569}
 <span class="badge" id="userGroup"></span>
 <span class="badge" id="userType"></span>
 </div>
-<div style="max-width:150px"><button type="button" class="secondary" onclick="openDataModal()">البيانات</button></div>
-<div style="max-width:150px"><button type="button" class="secondary" onclick="logout()">خروج</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="openSettingsModal()">⚙️ الإعدادات</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="openDataModal()">البيانات</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="openMessagesModal()">💬 الرسائل</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="logout()">خروج</button></div>
 </div>
 </div>
 <div class="layout">
@@ -130,6 +156,15 @@ button.secondary{background:#475569}
 <button type="button" id="btnWeek" onclick="setView('week')">أسبوعي</button>
 <button type="button" id="btnMonth" class="active" onclick="setView('month')">شهري</button>
 </div>
+
+<div class="type-buttons">
+<button type="button" class="type-btn" data-type="أعراس وعزائم" onclick="openEventModal('أعراس وعزائم')">🎉 أعراس وعزائم</button>
+<button type="button" class="type-btn" data-type="رياضات" onclick="openEventModal('رياضات')">⚽ رياضات</button>
+<button type="button" class="type-btn" data-type="موعد عمل" onclick="openEventModal('موعد عمل')">💼 موعد عمل</button>
+<button type="button" class="type-btn" data-type="طلعات" onclick="openEventModal('طلعات')">🏕️ طلعات</button>
+<button type="button" class="type-btn" data-type="ترفيه" onclick="openEventModal('ترفيه')">🎮 ترفيه</button>
+</div>
+
 <div class="cal-header">
 <button type="button" class="secondary" onclick="shiftPeriod(-1)">◀</button>
 <div class="title" id="calTitle"></div>
@@ -140,12 +175,13 @@ button.secondary{background:#475569}
 <div class="side-panel" id="sidePanel"></div>
 </div>
 <div style="margin-top:12px;text-align:center">
-<button type="button" onclick="openEventModal()">➕ إضافة موعد</button>
+<button type="button" onclick="openEventModal('')">➕ إضافة موعد</button>
 </div>
 </div>
 </div>
 </div>
 
+<!-- نافذة البيانات -->
 <div class="modal-bg hidden" id="dataModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dataModal')">✕</button>
@@ -170,17 +206,64 @@ button.secondary{background:#475569}
 </div>
 </div>
 
+<!-- نافذة الإعدادات -->
+<div class="modal-bg hidden" id="settingsModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+<h3>⚙️ الإعدادات</h3>
+
+<h4 style="margin-top:10px">🎨 لون البرنامج</h4>
+<div class="row">
+<button type="button" onclick="setTheme('dark')" id="themeDark">داكن</button>
+<button type="button" onclick="setTheme('light')" id="themeLight">فاتح</button>
+</div>
+
+<h4 style="margin-top:16px">🔒 كلمة مرور القروب (للعائلة/الأصدقاء فقط)</h4>
+<div class="row">
+<input id="groupPassInput" type="password" placeholder="كلمة مرور جديدة (اتركها فاضية للإلغاء)">
+<button type="button" onclick="saveGroupPassword()">حفظ</button>
+</div>
+<p style="font-size:11px;color:var(--muted);margin-top:4px">
+كلمة المرور تنحفظ في قاعدة البيانات، وأي عضو جديد لازم يدخلها عشان ينضم.
+</p>
+
+<h4 style="margin-top:16px">🔗 رابط الدخول للقروب</h4>
+<div class="share-box" id="shareBox"></div>
+<div class="row" style="margin-top:6px">
+<button type="button" class="secondary" onclick="copyShareLink()">نسخ الرابط</button>
+</div>
+
+<div class="row" style="margin-top:16px">
+<button type="button" class="secondary" onclick="closeModal('settingsModal')">إغلاق</button>
+</div>
+</div>
+</div>
+
+<!-- نافذة إضافة موعد -->
 <div class="modal-bg hidden" id="eventModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('eventModal')">✕</button>
 <h3>➕ إضافة موعد</h3>
 <div class="row">
-<input id="evTitle" placeholder="عنوان الموعد">
+<input id="evTitle" placeholder="عنوان الموعد (يتعبأ تلقائياً حسب النوع)">
+<select id="evType">
+<option value="أعراس وعزائم">🎉 أعراس وعزائم</option>
+<option value="رياضات">⚽ رياضات</option>
+<option value="موعد عمل">💼 موعد عمل</option>
+<option value="طلعات">🏕️ طلعات</option>
+<option value="ترفيه">🎮 ترفيه</option>
+<option value="أخرى">📌 أخرى</option>
+</select>
+</div>
+<div class="row" style="margin-top:10px">
 <input id="evDate" type="date">
 <input id="evTime" type="time">
 </div>
 <div class="row" style="margin-top:10px">
-<input id="evPlace" placeholder="المكان (اختياري)">
+<input id="evPlace" placeholder="المكان">
+</div>
+<div class="row" style="margin-top:10px">
+<textarea id="evDesc" placeholder="الوصف (اختياري)" rows="3"></textarea>
 </div>
 <div class="row" style="margin-top:12px">
 <button type="button" onclick="addEvent()">إضافة</button>
@@ -188,6 +271,7 @@ button.secondary{background:#475569}
 </div>
 </div>
 
+<!-- نافذة عرض مواعيد يوم -->
 <div class="modal-bg hidden" id="dayModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dayModal')">✕</button>
@@ -199,11 +283,24 @@ button.secondary{background:#475569}
 </div>
 </div>
 
+<!-- نافذة الرسائل -->
+<div class="modal-bg hidden" id="messagesModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('messagesModal')">✕</button>
+<h3>💬 مراسلة القروب</h3>
+<div id="messagesList" style="max-height:300px;overflow-y:auto;margin-bottom:10px"></div>
+<div class="row">
+<input id="msgInput" placeholder="اكتب رسالتك...">
+<button type="button" onclick="sendMessage()">إرسال</button>
+</div>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, onValue, set, push, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, onValue, set, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDy93u6KSYngs_V3BNtDu8t1C2gHmh_SfM",
@@ -227,69 +324,70 @@ let currentDate = new Date();
 let currentView = 'month';
 let selectedDay = null;
 let tempImage = '';
-
-// بيانات القروب الحالي (تتحدث من Firebase)
-let groupData = { members: {}, users: {}, events: {} };
+let groupData = { members: {}, users: {}, events: {}, messages: {}, meta: {} };
 let unsubGroup = null;
+let currentTheme = 'dark';
 
 function randomColor() { return PALETTE[Math.floor(Math.random()*PALETTE.length)]; }
-
-function fmt(d) {
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
-
+function fmt(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 function updateGroupRow() {
   const t = document.getElementById('typeSelect').value;
   document.getElementById('groupRow').style.display = (t === 'فردي') ? 'none' : 'flex';
+  document.getElementById('passRow').style.display = (t === 'فردي') ? 'none' : 'flex';
 }
+
+// ============ الثيم ============
+function applyTheme(theme) {
+  currentTheme = theme;
+  if (theme === 'light') document.body.classList.add('light');
+  else document.body.classList.remove('light');
+  try { localStorage.setItem('family_schedule_theme', theme); } catch(e) {}
+  document.getElementById('themeDark').classList.toggle('active', theme === 'dark');
+  document.getElementById('themeLight').classList.toggle('active', theme === 'light');
+}
+function setTheme(theme) { applyTheme(theme); }
 
 // ============ تسجيل الدخول ============
 async function login() {
   const name = document.getElementById('nameInput').value.trim();
   const type = document.getElementById('typeSelect').value;
   let group = document.getElementById('groupInput').value.trim();
+  const pass = document.getElementById('passInput').value.trim();
 
   if (!name) { alert('اكتب اسمك'); return; }
-
   if (type === 'فردي') {
     group = 'فردي-' + name + '-' + Date.now().toString().slice(-4);
   } else {
     if (!group) { alert('اكتب رقم أو اسم القروب'); return; }
   }
 
-  // التحقق إذا المستخدم موجود
-  const userRef = ref(db, 'groups/' + group + '/users/' + name);
-  const { get } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
-  const snap = await get(userRef);
+  // التحقق من كلمة مرور القروب
+  if (type !== 'فردي') {
+    const metaRef = ref(db, 'groups/' + group + '/meta');
+    const metaSnap = await get(metaRef);
+    const meta = metaSnap.exists() ? metaSnap.val() : {};
+    if (meta.password && meta.password !== pass) {
+      alert('كلمة المرور غير صحيحة');
+      return;
+    }
+  }
 
+  const userRef = ref(db, 'groups/' + group + '/users/' + name);
+  const snap = await get(userRef);
   let user;
   if (snap.exists()) {
     user = snap.val();
   } else {
-    user = {
-      name: name,
-      group: group,
-      type: type,
-      color: randomColor(),
-      phone: '',
-      email: '',
-      image: ''
-    };
+    user = { name, group, type, color: randomColor(), phone:'', email:'', image:'' };
     await set(userRef, user);
     await set(ref(db, 'groups/' + group + '/members/' + name), true);
   }
 
   currentUser = user;
   try { localStorage.setItem('family_schedule_user', JSON.stringify({ name, group })); } catch(e) {}
-
   enterApp();
 }
 
@@ -300,7 +398,6 @@ function enterApp() {
   document.getElementById('userGroup').textContent = 'القروب: ' + currentUser.group;
   document.getElementById('userType').textContent = currentUser.type;
 
-  // الاستماع لبيانات القروب في الوقت الفعلي
   if (unsubGroup) unsubGroup();
   const groupRef = ref(db, 'groups/' + currentUser.group);
   unsubGroup = onValue(groupRef, (snapshot) => {
@@ -308,12 +405,11 @@ function enterApp() {
     groupData = {
       members: data.members || {},
       users: data.users || {},
-      events: data.events || {}
+      events: data.events || {},
+      messages: data.messages || {},
+      meta: data.meta || {}
     };
-    // تحديث بيانات المستخدم الحالي
-    if (groupData.users[currentUser.name]) {
-      currentUser = groupData.users[currentUser.name];
-    }
+    if (groupData.users[currentUser.name]) currentUser = groupData.users[currentUser.name];
     render();
   });
 }
@@ -321,12 +417,13 @@ function enterApp() {
 function logout() {
   if (unsubGroup) { unsubGroup(); unsubGroup = null; }
   currentUser = null;
-  groupData = { members: {}, users: {}, events: {} };
+  groupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
   try { localStorage.removeItem('family_schedule_user'); } catch(e) {}
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginCard').classList.remove('hidden');
   document.getElementById('nameInput').value = '';
   document.getElementById('groupInput').value = '';
+  document.getElementById('passInput').value = '';
 }
 
 // ============ البيانات ============
@@ -338,13 +435,11 @@ function openDataModal() {
   updateImagePreview();
   document.getElementById('dataModal').classList.remove('hidden');
 }
-
 function updateImagePreview() {
   const box = document.getElementById('imgPreview');
   if (tempImage) box.innerHTML = '<img src="'+tempImage+'" alt="">';
   else box.textContent = (currentUser.name || '؟').charAt(0);
 }
-
 function onImagePicked(e) {
   const file = e.target.files[0];
   if (!file) return;
@@ -359,9 +454,7 @@ function onImagePicked(e) {
   reader.readAsDataURL(file);
   e.target.value = '';
 }
-
 function removeImage() { tempImage = ''; updateImagePreview(); }
-
 function compressImage(dataUrl, maxW, maxH, quality, cb) {
   const img = new Image();
   img.onload = () => {
@@ -378,7 +471,6 @@ function compressImage(dataUrl, maxW, maxH, quality, cb) {
   img.onerror = () => cb(dataUrl);
   img.src = dataUrl;
 }
-
 async function saveData() {
   const updated = {
     ...currentUser,
@@ -393,34 +485,55 @@ async function saveData() {
   showToast('✅ تم حفظ البيانات');
 }
 
-// ============ المواعيد ============
-function openEventModal() {
-  document.getElementById('evDate').value = fmt(new Date());
-  document.getElementById('evTitle').value = '';
-  document.getElementById('evTime').value = '';
-  document.getElementById('evPlace').value = '';
-  document.getElementById('eventModal').classList.remove('hidden');
+// ============ الإعدادات ============
+function openSettingsModal() {
+  document.getElementById('groupPassInput').value = groupData.meta.password || '';
+  const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentUser.group);
+  document.getElementById('shareBox').innerHTML =
+    'شارك هذا الرابط مع أعضاء القروب:<br><span class="link" onclick="copyShareLink()">' + link + '</span>';
+  document.getElementById('settingsModal').classList.remove('hidden');
+}
+async function saveGroupPassword() {
+  if (currentUser.type === 'فردي') { alert('كلمة المرور للقروبات فقط'); return; }
+  const pass = document.getElementById('groupPassInput').value.trim();
+  await set(ref(db, 'groups/' + currentUser.group + '/meta/password'), pass);
+  showToast(pass ? '✅ تم حفظ كلمة المرور' : '✅ تم إلغاء كلمة المرور');
+}
+function copyShareLink() {
+  const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentUser.group);
+  navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط'));
 }
 
+// ============ المواعيد ============
+function openEventModal(type) {
+  document.getElementById('evDate').value = fmt(new Date());
+  document.getElementById('evTitle').value = type || '';
+  document.getElementById('evTime').value = '';
+  document.getElementById('evPlace').value = '';
+  document.getElementById('evDesc').value = '';
+  if (type) document.getElementById('evType').value = type;
+  document.getElementById('eventModal').classList.remove('hidden');
+}
 function openEventModalFromDay() {
   closeModal('dayModal');
   document.getElementById('evDate').value = selectedDay;
   document.getElementById('evTitle').value = '';
   document.getElementById('evTime').value = '';
   document.getElementById('evPlace').value = '';
+  document.getElementById('evDesc').value = '';
   document.getElementById('eventModal').classList.remove('hidden');
 }
-
 async function addEvent() {
   const title = document.getElementById('evTitle').value.trim();
+  const type = document.getElementById('evType').value;
   const date = document.getElementById('evDate').value;
   const time = document.getElementById('evTime').value;
   const place = document.getElementById('evPlace').value.trim();
+  const desc = document.getElementById('evDesc').value.trim();
   if (!title || !date || !time) { alert('اكمل العنوان والتاريخ والوقت'); return; }
-
   const ev = {
     id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
-    title, date, time, place,
+    title, type, date, time, place, desc,
     by: currentUser.name,
     color: currentUser.color,
     createdAt: Date.now()
@@ -429,20 +542,48 @@ async function addEvent() {
   closeModal('eventModal');
   showToast('✅ تم إضافة الموعد');
 }
-
 async function deleteEvent(id) {
   if (!confirm('حذف الموعد؟')) return;
   await remove(ref(db, 'groups/' + currentUser.group + '/events/' + id));
   if (selectedDay) openDayModal(selectedDay);
 }
-
 function eventsOn(dateStr) {
   const result = [];
-  Object.values(groupData.events).forEach(e => {
-    if (e.date === dateStr) result.push(e);
-  });
+  Object.values(groupData.events).forEach(e => { if (e.date === dateStr) result.push(e); });
   result.sort((a,b) => a.time.localeCompare(b.time));
   return result;
+}
+
+// ============ الرسائل ============
+function openMessagesModal() {
+  renderMessages();
+  document.getElementById('messagesModal').classList.remove('hidden');
+}
+function renderMessages() {
+  const list = document.getElementById('messagesList');
+  const msgs = Object.values(groupData.messages || {}).sort((a,b) => a.createdAt - b.createdAt);
+  if (!msgs.length) { list.innerHTML = '<p style="color:var(--muted)">لا توجد رسائل</p>'; return; }
+  list.innerHTML = msgs.map(m => {
+    const u = groupData.users[m.by];
+    const color = u ? u.color : '#3b82f6';
+    const d = new Date(m.createdAt);
+    return '<div class="msg-item" style="border-right:3px solid '+color+'">'+
+      '<div class="who">'+m.by+'</div>'+
+      '<div>'+m.text+'</div>'+
+      '<div class="when">'+d.toLocaleString('ar')+'</div></div>';
+  }).join('');
+  list.scrollTop = list.scrollHeight;
+}
+async function sendMessage() {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const id = Date.now() + '-' + Math.random().toString(36).slice(2,7);
+  await set(ref(db, 'groups/' + currentUser.group + '/messages/' + id), {
+    by: currentUser.name, text, createdAt: Date.now()
+  });
+  input.value = '';
+  renderMessages();
 }
 
 // ============ التنقل ============
@@ -453,25 +594,22 @@ function setView(v) {
   document.getElementById('btnMonth').classList.toggle('active', v === 'month');
   renderCalendar();
 }
-
 function shiftPeriod(delta) {
   if (currentView === 'day') currentDate.setDate(currentDate.getDate() + delta);
   else if (currentView === 'week') currentDate.setDate(currentDate.getDate() + delta*7);
   else currentDate.setMonth(currentDate.getMonth() + delta);
   renderCalendar();
 }
-
 function render() {
   if (!currentUser) return;
   renderMembers();
   renderCalendar();
+  if (!document.getElementById('messagesModal').classList.contains('hidden')) renderMessages();
 }
-
 function renderMembers() {
   const list = document.getElementById('membersList');
   const members = Object.keys(groupData.members || {});
-  if (!members.length) { list.innerHTML = '<p style="color:#94a3b8">لا يوجد أعضاء</p>'; return; }
-
+  if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">لا يوجد أعضاء</p>'; return; }
   let html = '';
   members.forEach(name => {
     const u = groupData.users[name];
@@ -487,7 +625,6 @@ function renderMembers() {
   });
   list.innerHTML = html;
 }
-
 function renderCalendar() {
   if (currentView === 'month') renderMonth();
   else if (currentView === 'week') renderWeek();
@@ -499,21 +636,15 @@ function renderMonth() {
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
   document.getElementById('calTitle').textContent = arabicMonths[month] + ' ' + year;
-
   const first = new Date(year, month, 1);
   const startDay = first.getDay();
   const daysInMonth = new Date(year, month+1, 0).getDate();
   const prevMonthDays = new Date(year, month, 0).getDate();
-
   let html = '<div class="cal-grid">';
   for (let i = 0; i < 7; i++) html += '<div class="weekday">'+arabicDays[i]+'</div>';
-  for (let i = startDay - 1; i >= 0; i--) {
-    html += '<div class="day-cell other-month"><div class="num">'+(prevMonthDays-i)+'</div></div>';
-  }
-
+  for (let i = startDay - 1; i >= 0; i--) html += '<div class="day-cell other-month"><div class="num">'+(prevMonthDays-i)+'</div></div>';
   const todayStr = fmt(new Date());
   let monthHasEvents = false;
-
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     const evs = eventsOn(ds);
@@ -524,34 +655,36 @@ function renderMonth() {
     evs.slice(0,3).forEach(e => {
       html += '<div class="ev" style="background:'+e.color+'" title="'+e.title+'">'+e.time+' '+e.title+'</div>';
     });
-    if (evs.length > 3) html += '<div style="font-size:10px;color:#94a3b8;margin-top:2px">+'+(evs.length-3)+' أخرى</div>';
+    if (evs.length > 3) html += '<div style="font-size:10px;color:var(--muted);margin-top:2px">+'+(evs.length-3)+' أخرى</div>';
     html += '</div>';
   }
-
   const totalCells = startDay + daysInMonth;
   const remaining = (7 - (totalCells % 7)) % 7;
-  for (let i = 1; i <= remaining; i++) {
-    html += '<div class="day-cell other-month"><div class="num">'+i+'</div></div>';
-  }
+  for (let i = 1; i <= remaining; i++) html += '<div class="day-cell other-month"><div class="num">'+i+'</div></div>';
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
-
-  if (!monthHasEvents) {
-    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد في هذا الشهر</div>';
-  } else {
+  renderSidePanel(monthHasEvents, (all) => {
+    if (!monthHasEvents) return '<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد في هذا الشهر</div>';
+    let side = '<h4>📌 مواعيد الشهر ('+all.length+')</h4>';
+    all.forEach(e => { side += sideEvent(e, e.date.slice(8)+' '+arabicMonths[month]); });
+    return side;
+  }, () => {
     const all = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
       eventsOn(ds).forEach(e => all.push(e));
     }
-    let side = '<h4>📌 مواعيد الشهر ('+all.length+')</h4>';
-    all.forEach(e => {
-      side += '<div class="side-event" style="border-right-color:'+e.color+'">'+
-        '<div class="t">'+e.title+'</div>'+
-        '<div class="m">'+e.date.slice(8)+' '+arabicMonths[month]+' • '+e.time+'</div></div>';
-    });
-    document.getElementById('sidePanel').innerHTML = side;
-  }
+    return all;
+  });
+}
+function sideEvent(e, dateLabel) {
+  return '<div class="side-event" style="border-right-color:'+e.color+'">'+
+    '<div class="t">'+e.title+'</div>'+
+    '<div class="m">'+dateLabel+' • '+e.time+(e.place?' • 📍 '+e.place:'')+'</div></div>';
+}
+function renderSidePanel(hasEvents, builder, collector) {
+  if (!hasEvents) { document.getElementById('sidePanel').innerHTML = builder([]); return; }
+  document.getElementById('sidePanel').innerHTML = builder(collector());
 }
 
 // ============ عرض أسبوعي ============
@@ -561,50 +694,37 @@ function renderWeek() {
   const end = new Date(start);
   end.setDate(start.getDate() + 6);
   document.getElementById('calTitle').textContent =
-    start.getDate()+' '+arabicMonths[start.getMonth()]+' - '+
-    end.getDate()+' '+arabicMonths[end.getMonth()]+' '+end.getFullYear();
-
+    start.getDate()+' '+arabicMonths[start.getMonth()]+' - '+end.getDate()+' '+arabicMonths[end.getMonth()]+' '+end.getFullYear();
   const todayStr = fmt(new Date());
   let html = '<div class="week-grid">';
   let weekHasEvents = false;
-
   for (let i = 0; i < 7; i++) {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
+    const d = new Date(start); d.setDate(start.getDate() + i);
     const ds = fmt(d);
     const evs = eventsOn(ds);
     if (evs.length) weekHasEvents = true;
     const isToday = ds === todayStr;
     html += '<div class="week-col '+(isToday?'today':'')+'" onclick="window._goDay(\''+ds+'\')">';
     html += '<div class="day-head"><div>'+arabicDays[i]+'</div><div class="dnum">'+d.getDate()+'</div></div>';
-    evs.forEach(e => {
-      html += '<div class="ev" style="background:'+e.color+'"><div class="time">'+e.time+'</div><div>'+e.title+'</div></div>';
-    });
+    evs.forEach(e => { html += '<div class="ev" style="background:'+e.color+'"><div class="time">'+e.time+'</div><div>'+e.title+'</div></div>'; });
     html += '</div>';
   }
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
-
   if (!weekHasEvents) {
     document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الأسبوع</h4><div class="side-empty">لا توجد مواعيد في هذا الأسبوع</div>';
   } else {
     const all = [];
     for (let i = 0; i < 7; i++) {
-      const d = new Date(start);
-      d.setDate(start.getDate() + i);
+      const d = new Date(start); d.setDate(start.getDate() + i);
       const ds = fmt(d);
       eventsOn(ds).forEach(e => all.push({...e, day: arabicDays[i], dnum: d.getDate()}));
     }
     let side = '<h4>📌 مواعيد الأسبوع ('+all.length+')</h4>';
-    all.forEach(e => {
-      side += '<div class="side-event" style="border-right-color:'+e.color+'">'+
-        '<div class="t">'+e.title+'</div>'+
-        '<div class="m">'+e.day+' '+e.dnum+' • '+e.time+'</div></div>';
-    });
+    all.forEach(e => { side += sideEvent(e, e.day+' '+e.dnum); });
     document.getElementById('sidePanel').innerHTML = side;
   }
 }
-
 function goToDay(ds) {
   const parts = ds.split('-');
   currentDate = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
@@ -621,14 +741,11 @@ function renderDay() {
   const d = new Date(currentDate);
   document.getElementById('calTitle').textContent =
     arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
-
   const evs = eventsOn(ds);
   const now = new Date();
   const isToday = ds === fmt(now);
   const nowHour = now.getHours() + now.getMinutes()/60;
-  const startHour = 6;
-  const endHour = 23;
-
+  const startHour = 6, endHour = 23;
   let html = '<div class="day-timeline">';
   for (let h = startHour; h <= endHour; h++) {
     html += '<div class="hour-slot"><div class="hour-label">'+String(h).padStart(2,'0')+':00</div><div class="hour-content">';
@@ -647,30 +764,25 @@ function renderDay() {
   }
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
-
   if (evs.length === 0) {
     document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد اليوم</h4><div class="side-empty">لا توجد مواعيد في هذا اليوم</div>';
   } else {
     let side = '<h4>📌 مواعيد اليوم ('+evs.length+')</h4>';
-    evs.forEach(e => {
-      side += '<div class="side-event" style="border-right-color:'+e.color+'">'+
-        '<div class="t">'+e.title+'</div>'+
-        '<div class="m">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+e.by+'</div></div>';
-    });
+    evs.forEach(e => { side += sideEvent(e, ''); });
     document.getElementById('sidePanel').innerHTML = side;
   }
 }
 
+// ============ نافذة اليوم ============
 function openDayModal(dateStr) {
   selectedDay = dateStr;
   const d = new Date(dateStr+'T00:00:00');
   document.getElementById('dayModalTitle').textContent =
     arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
-
   const evs = eventsOn(dateStr);
   const list = document.getElementById('dayModalList');
   if (!evs.length) {
-    list.innerHTML = '<p style="color:#94a3b8">لا توجد مواعيد في هذا اليوم</p>';
+    list.innerHTML = '<p style="color:var(--muted)">لا توجد مواعيد في هذا اليوم</p>';
   } else {
     let html = '';
     evs.forEach(e => {
@@ -678,6 +790,7 @@ function openDayModal(dateStr) {
       html += '<div class="event-item" style="border-right-color:'+e.color+'">'+
         '<strong>'+e.title+'</strong>'+
         '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+e.by+'</div>'+
+        (e.desc ? '<div class="desc">📝 '+e.desc+'</div>' : '')+
         (canDelete ? '<button type="button" class="del" onclick="window._delEvent(\''+e.id+'\')">حذف</button>' : '')+
         '</div>';
     });
@@ -686,11 +799,13 @@ function openDayModal(dateStr) {
   document.getElementById('dayModal').classList.remove('hidden');
 }
 
-// ربط الدوال بـ window عشان onclick يشتغل
+// ============ ربط الدوال بـ window ============
 window._openDay = openDayModal;
 window._goDay = goToDay;
 window._delEvent = deleteEvent;
 window.openDataModal = openDataModal;
+window.openSettingsModal = openSettingsModal;
+window.openMessagesModal = openMessagesModal;
 window.closeModal = closeModal;
 window.logout = logout;
 window.setView = setView;
@@ -700,6 +815,10 @@ window.openEventModalFromDay = openEventModalFromDay;
 window.addEvent = addEvent;
 window.saveData = saveData;
 window.removeImage = removeImage;
+window.setTheme = setTheme;
+window.saveGroupPassword = saveGroupPassword;
+window.copyShareLink = copyShareLink;
+window.sendMessage = sendMessage;
 
 // ============ التهيئة ============
 window.addEventListener('load', () => {
@@ -708,27 +827,31 @@ window.addEventListener('load', () => {
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
   updateGroupRow();
 
+  // الثيم المحفوظ
+  try {
+    const savedTheme = localStorage.getItem('family_schedule_theme');
+    applyTheme(savedTheme || 'dark');
+  } catch(e) { applyTheme('dark'); }
+
+  // رابط الدخول عبر ?group=
+  const params = new URLSearchParams(location.search);
+  const groupFromUrl = params.get('group');
+  if (groupFromUrl) {
+    document.getElementById('groupInput').value = groupFromUrl;
+    document.getElementById('typeSelect').value = 'عائلة';
+    updateGroupRow();
+  }
+
   // استرجاع الجلسة
   try {
     const saved = localStorage.getItem('family_schedule_user');
     if (saved) {
       const { name, group } = JSON.parse(saved);
-      // التحقق من وجود المستخدم في Firebase
-      const { get } = window.firebaseGet || {};
-      // نستخدم get من الاستيراد
-      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js").then(({ get }) => {
-        const userRef = ref(db, 'groups/' + group + '/users/' + name);
-        get(userRef).then(snap => {
-          if (snap.exists()) {
-            currentUser = snap.val();
-            enterApp();
-          } else {
-            localStorage.removeItem('family_schedule_user');
-          }
-        }).catch(() => {
-          localStorage.removeItem('family_schedule_user');
-        });
-      });
+      const userRef = ref(db, 'groups/' + group + '/users/' + name);
+      get(userRef).then(snap => {
+        if (snap.exists()) { currentUser = snap.val(); enterApp(); }
+        else localStorage.removeItem('family_schedule_user');
+      }).catch(() => localStorage.removeItem('family_schedule_user'));
     }
   } catch(e) {}
 });
