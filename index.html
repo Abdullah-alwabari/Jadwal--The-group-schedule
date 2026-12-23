@@ -27,6 +27,7 @@ button.danger{background:var(--danger)}
 .row>*{flex:1;min-width:140px}
 .hidden{display:none!important}
 .badge{background:var(--border);padding:4px 10px;border-radius:20px;font-size:12px}
+.host-badge{background:#f59e0b;color:#000;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:bold;margin-right:4px}
 .layout{display:grid;grid-template-columns:280px 1fr;gap:16px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}}
 .member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--input);margin-bottom:8px}
@@ -102,9 +103,6 @@ button.danger{background:var(--danger)}
 .sub-btn:hover{border-color:var(--accent);background:var(--accent);color:#fff}
 .share-box{background:var(--input);border-radius:10px;padding:10px;margin-top:10px;font-size:12px;word-break:break-all}
 .share-box .link{color:var(--accent);cursor:pointer;text-decoration:underline}
-.msg-item{background:var(--input);border-radius:8px;padding:8px;margin-bottom:6px;font-size:13px}
-.msg-item .who{font-weight:bold;font-size:12px}
-.msg-item .when{color:var(--muted);font-size:10px;margin-top:2px}
 .chat-wrap{display:flex;flex-direction:column;height:60vh;background:var(--input);border-radius:12px;overflow:hidden}
 .chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
 .chat-bubble{max-width:75%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.4;position:relative;word-wrap:break-word}
@@ -116,6 +114,11 @@ button.danger{background:var(--danger)}
 .chat-input-row input{flex:1;border-radius:20px;padding:10px 14px}
 .chat-input-row button{width:auto;border-radius:20px;padding:10px 18px}
 .chat-empty{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+.host-controls{margin-top:16px;padding:12px;background:var(--input);border-radius:10px}
+.host-controls h4{margin:0 0 8px;font-size:14px;color:var(--accent)}
+.member-control{display:flex;align-items:center;gap:8px;padding:6px;background:var(--card);border-radius:8px;margin-bottom:6px}
+.member-control .name{flex:1;font-size:13px}
+.member-control button{width:auto;padding:4px 8px;font-size:11px;margin-left:4px}
 </style>
 </head>
 <body>
@@ -149,7 +152,7 @@ button.danger{background:var(--danger)}
 <div class="card">
 <div class="row" style="align-items:center">
 <div>
-<h2 style="margin:0">مرحباً، <span id="userName"></span></h2>
+<h2 style="margin:0">مرحباً، <span id="userName"></span> <span id="hostBadge" class="host-badge hidden">HOST</span></h2>
 <span class="badge" id="userGroup"></span>
 <span class="badge" id="userType"></span>
 </div>
@@ -192,6 +195,7 @@ button.danger{background:var(--danger)}
 </div>
 <div style="margin-top:12px;text-align:center">
 <button type="button" onclick="openEventModal('')">➕ إضافة موعد</button>
+<button type="button" class="secondary" onclick="openQuickAdd()">⚡ أضف المزيد</button>
 </div>
 </div>
 </div>
@@ -232,12 +236,12 @@ button.danger{background:var(--danger)}
 <button type="button" onclick="setTheme('light')" id="themeLight">فاتح</button>
 </div>
 
-<h4 style="margin-top:16px">🔒 كلمة مرور القروب (للعائلة/الأصدقاء فقط)</h4>
+<h4 style="margin-top:16px">🔒 كلمة مرور القروب (للهوست فقط)</h4>
 <div class="row">
 <input id="groupPassInput" type="password" placeholder="كلمة مرور جديدة (اتركها فاضية للإلغاء)">
 <button type="button" onclick="saveGroupPassword()">حفظ</button>
 </div>
-<p style="font-size:11px;color:var(--muted);margin-top:4px">
+<p style="font-size:11px;color:var(--muted);margin-top:4px" id="passNote">
 كلمة المرور تنحفظ في قاعدة البيانات، وأي عضو جديد لازم يدخلها عشان ينضم.
 </p>
 
@@ -245,6 +249,20 @@ button.danger{background:var(--danger)}
 <div class="share-box" id="shareBox"></div>
 <div class="row" style="margin-top:6px">
 <button type="button" class="secondary" onclick="copyShareLink()">نسخ الرابط</button>
+</div>
+
+<div id="hostSection" class="host-controls hidden">
+<h4>👑 تحكم الهوست</h4>
+<p style="font-size:12px;color:var(--muted);margin:0 0 8px">إدارة الأعضاء:</p>
+<div id="hostMembersList"></div>
+<h4 style="margin-top:12px">💬 المحادثات</h4>
+<div class="row">
+<button type="button" id="chatLockBtn" onclick="toggleChatLock()">قفل المحادثات</button>
+</div>
+<h4 style="margin-top:12px">🗑️ حذف القروب</h4>
+<div class="row">
+<button type="button" class="danger" onclick="deleteGroup()">حذف القروب نهائياً</button>
+</div>
 </div>
 
 <div class="row" style="margin-top:16px">
@@ -299,12 +317,46 @@ button.danger{background:var(--danger)}
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('messagesModal')">✕</button>
 <h3>💬 مراسلة القروب</h3>
+<div id="chatLockedNote" class="hidden" style="text-align:center;color:var(--danger);padding:10px;font-weight:bold">🔒 المحادثات مقفلة من قبل الهوست</div>
 <div class="chat-wrap">
 <div class="chat-messages" id="messagesList"></div>
-<div class="chat-input-row">
+<div class="chat-input-row" id="chatInputRow">
 <input id="msgInput" placeholder="اكتب رسالتك...">
 <button type="button" onclick="sendMessage()">إرسال</button>
 </div>
+</div>
+</div>
+</div>
+
+<div class="modal-bg hidden" id="quickAddModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('quickAddModal')">✕</button>
+<h3>⚡ أضف المزيد</h3>
+<p style="font-size:12px;color:var(--muted)">اختر نشاطاً لإضافة موعد سريع:</p>
+<div class="row" style="margin-top:10px">
+<button type="button" onclick="openEventModal('رياضات','كرة القدم')">⚽ كرة القدم</button>
+<button type="button" onclick="openEventModal('رياضات','البادل')">🎾 البادل</button>
+<button type="button" onclick="openEventModal('رياضات','التنس')">🎾 التنس</button>
+<button type="button" onclick="openEventModal('رياضات','السلة')">🏀 السلة</button>
+<button type="button" onclick="openEventModal('رياضات','السباحة')">🏊 السباحة</button>
+</div>
+<div class="row" style="margin-top:10px">
+<button type="button" onclick="openEventModal('طلعات','بر')">🏕️ بر</button>
+<button type="button" onclick="openEventModal('طلعات','بحر')">🌊 بحر</button>
+<button type="button" onclick="openEventModal('طلعات','مشي')">🚶 مشي</button>
+<button type="button" onclick="openEventModal('طلعات','مول (مجمع تجاري)')">🛍️ مول</button>
+<button type="button" onclick="openEventModal('طلعات','زيارة الأهل')">🏠 زيارة الأهل</button>
+</div>
+<div class="row" style="margin-top:10px">
+<button type="button" onclick="openEventModal('ترفيه','سينما')">🎬 سينما</button>
+<button type="button" onclick="openEventModal('ترفيه','مطعم')">🍽️ مطعم</button>
+<button type="button" onclick="openEventModal('ترفيه','ألعاب')">🎮 ألعاب</button>
+<button type="button" onclick="openEventModal('ترفيه','قهوة')">☕ قهوة</button>
+<button type="button" onclick="openEventModal('ترفيه','حديقة')">🌳 حديقة</button>
+</div>
+<div class="row" style="margin-top:10px">
+<button type="button" onclick="openEventModal('أعراس وعزائم')">🎉 أعراس وعزائم</button>
+<button type="button" onclick="openEventModal('موعد عمل')">💼 موعد عمل</button>
 </div>
 </div>
 </div>
@@ -334,7 +386,7 @@ const arabicMonths = ['يناير','فبراير','مارس','أبريل','ما�
 
 const SUB_TYPES = {
   'رياضات': ['كرة القدم', 'البادل', 'التنس', 'السلة', 'السباحة'],
-  'طلعات': ['مول (مجمع تجاري)', 'زيارة الأهل', 'بر', 'بحر', 'مشي'],
+  'طلعات': ['بر', 'بحر', 'مشي', 'مول (مجمع تجاري)', 'زيارة الأهل'],
   'ترفيه': ['سينما', 'مطعم', 'ألعاب', 'قهوة', 'حديقة']
 };
 
@@ -351,6 +403,10 @@ function randomColor() { return PALETTE[Math.floor(Math.random()*PALETTE.length)
 function fmt(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function isHost() {
+  return groupData.meta && groupData.meta.host === currentUser.name;
+}
 
 function updateGroupRow() {
   const t = document.getElementById('typeSelect').value;
@@ -381,12 +437,18 @@ async function login() {
     if (!group) { alert('اكتب رقم أو اسم القروب'); return; }
   }
 
+  // التحقق من كلمة المرور
   if (type !== 'فردي') {
     const metaRef = ref(db, 'groups/' + group + '/meta');
     const metaSnap = await get(metaRef);
     const meta = metaSnap.exists() ? metaSnap.val() : {};
     if (meta.password && meta.password !== pass) {
       alert('كلمة المرور غير صحيحة');
+      return;
+    }
+    // التحقق من المنع
+    if (meta.banned && meta.banned[name]) {
+      alert('أنت ممنوع من الدخول لهذا القروب');
       return;
     }
   }
@@ -400,6 +462,14 @@ async function login() {
     user = { name, group, type, color: randomColor(), phone:'', email:'', image:'' };
     await set(userRef, user);
     await set(ref(db, 'groups/' + group + '/members/' + name), true);
+  }
+
+  // تعيين الهوست إذا ما فيه هوست
+  const metaRef2 = ref(db, 'groups/' + group + '/meta');
+  const metaSnap2 = await get(metaRef2);
+  const meta2 = metaSnap2.exists() ? metaSnap2.val() : {};
+  if (!meta2.host) {
+    await set(ref(db, 'groups/' + group + '/meta/host'), name);
   }
 
   currentUser = user;
@@ -426,11 +496,22 @@ function enterApp() {
       meta: data.meta || {}
     };
     if (groupData.users[currentUser.name]) currentUser = groupData.users[currentUser.name];
+    // إذا المستخدم انطرد أو انمنع
+    if (groupData.meta.banned && groupData.meta.banned[currentUser.name]) {
+      alert('تم منعك من القروب');
+      forceLogout();
+      return;
+    }
+    if (!groupData.members[currentUser.name]) {
+      alert('تم إخراجك من القروب');
+      forceLogout();
+      return;
+    }
     render();
   });
 }
 
-function logout() {
+function forceLogout() {
   if (unsubGroup) { unsubGroup(); unsubGroup = null; }
   currentUser = null;
   groupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
@@ -440,6 +521,27 @@ function logout() {
   document.getElementById('nameInput').value = '';
   document.getElementById('groupInput').value = '';
   document.getElementById('passInput').value = '';
+}
+
+async function logout() {
+  if (currentUser && currentUser.type !== 'فردي') {
+    if (confirm('الخروج سيُخرجك من القروب. متأكد؟')) {
+      await remove(ref(db, 'groups/' + currentUser.group + '/members/' + currentUser.name));
+      // إذا الهوست يخرج، ننقل الهوست لعضو ثاني إذا فيه
+      if (isHost()) {
+        const others = Object.keys(groupData.members || {}).filter(n => n !== currentUser.name);
+        if (others.length) {
+          await set(ref(db, 'groups/' + currentUser.group + '/meta/host'), others[0]);
+        } else {
+          // ما فيه أحد، نحذف القروب
+          await remove(ref(db, 'groups/' + currentUser.group));
+        }
+      }
+      forceLogout();
+    }
+  } else {
+    forceLogout();
+  }
 }
 
 function openDataModal() {
@@ -505,14 +607,97 @@ function openSettingsModal() {
   const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentUser.group);
   document.getElementById('shareBox').innerHTML =
     'شارك هذا الرابط مع أعضاء القروب:<br><span class="link" onclick="copyShareLink()">' + link + '</span>';
+
+  // إظهار قسم الهوست
+  const hostSection = document.getElementById('hostSection');
+  if (isHost()) {
+    hostSection.classList.remove('hidden');
+    renderHostMembers();
+    updateChatLockBtn();
+  } else {
+    hostSection.classList.add('hidden');
+  }
+
+  // إذا مو هوست، عطل حقل كلمة المرور
+  const passInput = document.getElementById('groupPassInput');
+  const passBtn = passInput.nextElementSibling;
+  if (!isHost()) {
+    passInput.disabled = true;
+    passBtn.disabled = true;
+    passBtn.style.opacity = '0.5';
+    document.getElementById('passNote').textContent = 'كلمة المرور تُدار من قبل الهوست فقط.';
+  } else {
+    passInput.disabled = false;
+    passBtn.disabled = false;
+    passBtn.style.opacity = '1';
+    document.getElementById('passNote').textContent = 'كلمة المرور تنحفظ في قاعدة البيانات، وأي عضو جديد لازم يدخلها عشان ينضم.';
+  }
+
   document.getElementById('settingsModal').classList.remove('hidden');
 }
+
+function renderHostMembers() {
+  const list = document.getElementById('hostMembersList');
+  const members = Object.keys(groupData.members || {});
+  if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">لا يوجد أعضاء</p>'; return; }
+  let html = '';
+  members.forEach(name => {
+    if (name === currentUser.name) return; // لا نعرض الهوست نفسه
+    const u = groupData.users[name] || {};
+    html += '<div class="member-control">'+
+      '<div class="color-dot" style="background:'+(u.color||'#3b82f6')+'"></div>'+
+      '<div class="name">'+name+'</div>'+
+      '<button type="button" class="danger" onclick="kickMember(\''+name+'\')">طرد</button>'+
+      '<button type="button" class="secondary" onclick="banMember(\''+name+'\')">منع</button>'+
+      '</div>';
+  });
+  list.innerHTML = html || '<p style="color:var(--muted)">لا يوجد أعضاء آخرون</p>';
+}
+
+async function kickMember(name) {
+  if (!confirm('طرد ' + name + ' من القروب؟')) return;
+  await remove(ref(db, 'groups/' + currentUser.group + '/members/' + name));
+  await remove(ref(db, 'groups/' + currentUser.group + '/users/' + name));
+  showToast('✅ تم طرد ' + name);
+}
+async function banMember(name) {
+  if (!confirm('منع ' + name + ' من الدخول للقروب؟')) return;
+  await set(ref(db, 'groups/' + currentUser.group + '/meta/banned/' + name), true);
+  await remove(ref(db, 'groups/' + currentUser.group + '/members/' + name));
+  await remove(ref(db, 'groups/' + currentUser.group + '/users/' + name));
+  showToast('✅ تم منع ' + name);
+}
+
+function updateChatLockBtn() {
+  const btn = document.getElementById('chatLockBtn');
+  if (!btn) return;
+  const locked = groupData.meta && groupData.meta.chatLocked;
+  btn.textContent = locked ? '🔓 فتح المحادثات' : '🔒 قفل المحادثات';
+}
+async function toggleChatLock() {
+  if (!isHost()) return;
+  const current = groupData.meta && groupData.meta.chatLocked;
+  await set(ref(db, 'groups/' + currentUser.group + '/meta/chatLocked'), !current);
+  showToast(!current ? '✅ تم قفل المحادثات' : '✅ تم فتح المحادثات');
+  updateChatLockBtn();
+}
+
 async function saveGroupPassword() {
-  if (currentUser.type === 'فردي') { alert('كلمة المرور للقروبات فقط'); return; }
+  if (!isHost()) { alert('كلمة المرور للهوست فقط'); return; }
   const pass = document.getElementById('groupPassInput').value.trim();
   await set(ref(db, 'groups/' + currentUser.group + '/meta/password'), pass);
   showToast(pass ? '✅ تم حفظ كلمة المرور' : '✅ تم إلغاء كلمة المرور');
 }
+
+async function deleteGroup() {
+  if (!isHost()) { alert('حذف القروب للهوست فقط'); return; }
+  if (!confirm('⚠️ حذف القروب نهائياً؟ لا يمكن التراجع!')) return;
+  if (!confirm('تأكيد أخير: سيتم حذف كل الأعضاء والمواعيد والرسائل.')) return;
+  await remove(ref(db, 'groups/' + currentUser.group));
+  showToast('✅ تم حذف القروب');
+  forceLogout();
+}
+
 function copyShareLink() {
   const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentUser.group);
   navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط'));
@@ -545,7 +730,12 @@ function pickSub(sub) {
   openEventModal(type, sub);
 }
 
+function openQuickAdd() {
+  document.getElementById('quickAddModal').classList.remove('hidden');
+}
+
 function openEventModal(type, subType) {
+  closeModal('quickAddModal');
   document.getElementById('evDate').value = fmt(new Date());
   document.getElementById('evTitle').value = subType ? subType : (type || '');
   document.getElementById('evTime').value = '';
@@ -599,6 +789,19 @@ function eventsOn(dateStr) {
 }
 
 function openMessagesModal() {
+  const locked = groupData.meta && groupData.meta.chatLocked;
+  const note = document.getElementById('chatLockedNote');
+  const inputRow = document.getElementById('chatInputRow');
+  if (locked && !isHost()) {
+    note.classList.remove('hidden');
+    inputRow.classList.add('hidden');
+  } else if (locked && isHost()) {
+    note.classList.remove('hidden');
+    inputRow.classList.remove('hidden');
+  } else {
+    note.classList.add('hidden');
+    inputRow.classList.remove('hidden');
+  }
   renderMessages();
   document.getElementById('messagesModal').classList.remove('hidden');
 }
@@ -629,6 +832,8 @@ function escapeHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 async function sendMessage() {
+  const locked = groupData.meta && groupData.meta.chatLocked;
+  if (locked && !isHost()) { alert('المحادثات مقفلة'); return; }
   const input = document.getElementById('msgInput');
   const text = input.value.trim();
   if (!text) return;
@@ -655,9 +860,15 @@ function shiftPeriod(delta) {
 }
 function render() {
   if (!currentUser) return;
+  // إظهار شارة الهوست
+  document.getElementById('hostBadge').classList.toggle('hidden', !isHost());
   renderMembers();
   renderCalendar();
   if (!document.getElementById('messagesModal').classList.contains('hidden')) renderMessages();
+  if (!document.getElementById('settingsModal').classList.contains('hidden') && isHost()) {
+    renderHostMembers();
+    updateChatLockBtn();
+  }
 }
 function renderMembers() {
   const list = document.getElementById('membersList');
@@ -668,11 +879,12 @@ function renderMembers() {
     const u = groupData.users[name];
     if (!u) return;
     const isMe = name === currentUser.name;
+    const isTheHost = groupData.meta && groupData.meta.host === name;
     const avatar = u.image
       ? '<div class="avatar" style="background:'+u.color+'"><img src="'+u.image+'" alt=""></div>'
       : '<div class="avatar" style="background:'+u.color+'">'+name.charAt(0)+'</div>';
     html += '<div class="member">'+avatar+
-      '<div class="info"><div class="name">'+name+(isMe?' (أنت)':'')+'</div>'+
+      '<div class="info"><div class="name">'+name+(isMe?' (أنت)':'')+(isTheHost?' <span class="host-badge">HOST</span>':'')+'</div>'+
       '<div class="email">'+(u.email||u.phone||'')+'</div></div>'+
       '<div class="color-dot" style="background:'+u.color+'"></div></div>';
   });
@@ -850,6 +1062,7 @@ window._pickSub = pickSub;
 window.openDataModal = openDataModal;
 window.openSettingsModal = openSettingsModal;
 window.openMessagesModal = openMessagesModal;
+window.openQuickAdd = openQuickAdd;
 window.closeModal = closeModal;
 window.logout = logout;
 window.setView = setView;
@@ -864,6 +1077,10 @@ window.saveGroupPassword = saveGroupPassword;
 window.copyShareLink = copyShareLink;
 window.sendMessage = sendMessage;
 window.showSubTypes = showSubTypes;
+window.kickMember = kickMember;
+window.banMember = banMember;
+window.toggleChatLock = toggleChatLock;
+window.deleteGroup = deleteGroup;
 
 window.addEventListener('load', () => {
   document.getElementById('typeSelect').addEventListener('change', updateGroupRow);
