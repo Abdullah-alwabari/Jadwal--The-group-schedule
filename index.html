@@ -174,7 +174,7 @@ button.danger{background:var(--danger)}
 <button type="button" id="btnMonth" class="active" onclick="setView('month')">شهري</button>
 </div>
 
-<div class="type-buttons">
+<div class="type-buttons" id="typeButtons">
 <button type="button" class="type-btn" data-type="أعراس وعزائم" onclick="openEventModal('أعراس وعزائم')">🎉 أعراس وعزائم</button>
 <button type="button" class="type-btn" data-type="رياضات" onclick="showSubTypes('رياضات')">⚽ رياضات</button>
 <button type="button" class="type-btn" data-type="موعد عمل" onclick="openEventModal('موعد عمل')">💼 موعد عمل</button>
@@ -195,7 +195,6 @@ button.danger{background:var(--danger)}
 </div>
 <div style="margin-top:12px;text-align:center">
 <button type="button" onclick="openEventModal('')">➕ إضافة موعد</button>
-<button type="button" class="secondary" onclick="openQuickAdd()">⚡ أضف المزيد</button>
 </div>
 </div>
 </div>
@@ -328,35 +327,16 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<div class="modal-bg hidden" id="quickAddModal">
+<div class="modal-bg hidden" id="customTypeModal">
 <div class="modal">
-<button type="button" class="close-btn" onclick="closeModal('quickAddModal')">✕</button>
-<h3>⚡ أضف المزيد</h3>
-<p style="font-size:12px;color:var(--muted)">اختر نشاطاً لإضافة موعد سريع:</p>
+<button type="button" class="close-btn" onclick="closeModal('customTypeModal')">✕</button>
+<h3>➕ أضف نشاطاً مخصصاً</h3>
+<p style="font-size:12px;color:var(--muted)">اكتب اسم النشاط المكرر عندك، وسيُضاف كزر بجانب الأنشطة السريعة:</p>
 <div class="row" style="margin-top:10px">
-<button type="button" onclick="openEventModal('رياضات','كرة القدم')">⚽ كرة القدم</button>
-<button type="button" onclick="openEventModal('رياضات','البادل')">🎾 البادل</button>
-<button type="button" onclick="openEventModal('رياضات','التنس')">🎾 التنس</button>
-<button type="button" onclick="openEventModal('رياضات','السلة')">🏀 السلة</button>
-<button type="button" onclick="openEventModal('رياضات','السباحة')">🏊 السباحة</button>
+<input id="customTypeInput" placeholder="مثال: قهوة الصباح، جلسة عائلية...">
 </div>
-<div class="row" style="margin-top:10px">
-<button type="button" onclick="openEventModal('طلعات','بر')">🏕️ بر</button>
-<button type="button" onclick="openEventModal('طلعات','بحر')">🌊 بحر</button>
-<button type="button" onclick="openEventModal('طلعات','مشي')">🚶 مشي</button>
-<button type="button" onclick="openEventModal('طلعات','مول (مجمع تجاري)')">🛍️ مول</button>
-<button type="button" onclick="openEventModal('طلعات','زيارة الأهل')">🏠 زيارة الأهل</button>
-</div>
-<div class="row" style="margin-top:10px">
-<button type="button" onclick="openEventModal('ترفيه','سينما')">🎬 سينما</button>
-<button type="button" onclick="openEventModal('ترفيه','مطعم')">🍽️ مطعم</button>
-<button type="button" onclick="openEventModal('ترفيه','ألعاب')">🎮 ألعاب</button>
-<button type="button" onclick="openEventModal('ترفيه','قهوة')">☕ قهوة</button>
-<button type="button" onclick="openEventModal('ترفيه','حديقة')">🌳 حديقة</button>
-</div>
-<div class="row" style="margin-top:10px">
-<button type="button" onclick="openEventModal('أعراس وعزائم')">🎉 أعراس وعزائم</button>
-<button type="button" onclick="openEventModal('موعد عمل')">💼 موعد عمل</button>
+<div class="row" style="margin-top:12px">
+<button type="button" onclick="addCustomType()">حفظ</button>
 </div>
 </div>
 </div>
@@ -446,7 +426,6 @@ async function login() {
       alert('كلمة المرور غير صحيحة');
       return;
     }
-    // التحقق من المنع
     if (meta.banned && meta.banned[name]) {
       alert('أنت ممنوع من الدخول لهذا القروب');
       return;
@@ -464,7 +443,7 @@ async function login() {
     await set(ref(db, 'groups/' + group + '/members/' + name), true);
   }
 
-  // تعيين الهوست إذا ما فيه هوست
+  // تعيين الهوست إذا ما فيه هوست (أول من يدخل القروب)
   const metaRef2 = ref(db, 'groups/' + group + '/meta');
   const metaSnap2 = await get(metaRef2);
   const meta2 = metaSnap2.exists() ? metaSnap2.val() : {};
@@ -496,7 +475,6 @@ function enterApp() {
       meta: data.meta || {}
     };
     if (groupData.users[currentUser.name]) currentUser = groupData.users[currentUser.name];
-    // إذا المستخدم انطرد أو انمنع
     if (groupData.meta.banned && groupData.meta.banned[currentUser.name]) {
       alert('تم منعك من القروب');
       forceLogout();
@@ -508,6 +486,7 @@ function enterApp() {
       return;
     }
     render();
+    renderCustomTypeButtons();
   });
 }
 
@@ -526,17 +505,23 @@ function forceLogout() {
 async function logout() {
   if (currentUser && currentUser.type !== 'فردي') {
     if (confirm('الخروج سيُخرجك من القروب. متأكد؟')) {
-      await remove(ref(db, 'groups/' + currentUser.group + '/members/' + currentUser.name));
-      // إذا الهوست يخرج، ننقل الهوست لعضو ثاني إذا فيه
-      if (isHost()) {
-        const others = Object.keys(groupData.members || {}).filter(n => n !== currentUser.name);
-        if (others.length) {
-          await set(ref(db, 'groups/' + currentUser.group + '/meta/host'), others[0]);
-        } else {
-          // ما فيه أحد، نحذف القروب
-          await remove(ref(db, 'groups/' + currentUser.group));
-        }
+      const groupName = currentUser.group;
+      const myName = currentUser.name;
+      const otherMembers = Object.keys(groupData.members || {}).filter(n => n !== myName);
+      // إذا أنا آخر عضو → حذف القروب بالكامل
+      if (otherMembers.length === 0) {
+        await remove(ref(db, 'groups/' + groupName));
+        showToast('✅ تم حذف القروب (كنت آخر عضو)');
+        forceLogout();
+        return;
       }
+      // إذا أنا الهوست → أنقل الهوست لعضو ثاني
+      if (isHost()) {
+        await set(ref(db, 'groups/' + groupName + '/meta/host'), otherMembers[0]);
+      }
+      // أحذف نفسي من الأعضاء
+      await remove(ref(db, 'groups/' + groupName + '/members/' + myName));
+      await remove(ref(db, 'groups/' + groupName + '/users/' + myName));
       forceLogout();
     }
   } else {
@@ -608,7 +593,6 @@ function openSettingsModal() {
   document.getElementById('shareBox').innerHTML =
     'شارك هذا الرابط مع أعضاء القروب:<br><span class="link" onclick="copyShareLink()">' + link + '</span>';
 
-  // إظهار قسم الهوست
   const hostSection = document.getElementById('hostSection');
   if (isHost()) {
     hostSection.classList.remove('hidden');
@@ -618,7 +602,6 @@ function openSettingsModal() {
     hostSection.classList.add('hidden');
   }
 
-  // إذا مو هوست، عطل حقل كلمة المرور
   const passInput = document.getElementById('groupPassInput');
   const passBtn = passInput.nextElementSibling;
   if (!isHost()) {
@@ -642,7 +625,7 @@ function renderHostMembers() {
   if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">لا يوجد أعضاء</p>'; return; }
   let html = '';
   members.forEach(name => {
-    if (name === currentUser.name) return; // لا نعرض الهوست نفسه
+    if (name === currentUser.name) return;
     const u = groupData.users[name] || {};
     html += '<div class="member-control">'+
       '<div class="color-dot" style="background:'+(u.color||'#3b82f6')+'"></div>'+
@@ -730,12 +713,50 @@ function pickSub(sub) {
   openEventModal(type, sub);
 }
 
-function openQuickAdd() {
-  document.getElementById('quickAddModal').classList.remove('hidden');
+// ============ أنواع مخصصة ============
+function openCustomTypeModal() {
+  document.getElementById('customTypeInput').value = '';
+  document.getElementById('customTypeModal').classList.remove('hidden');
+}
+async function addCustomType() {
+  const name = document.getElementById('customTypeInput').value.trim();
+  if (!name) { alert('اكتب اسم النشاط'); return; }
+  const id = 'custom-' + Date.now();
+  await set(ref(db, 'groups/' + currentUser.group + '/meta/customTypes/' + id), { name, by: currentUser.name });
+  closeModal('customTypeModal');
+  showToast('✅ تم إضافة النشاط: ' + name);
+}
+function renderCustomTypeButtons() {
+  const container = document.getElementById('typeButtons');
+  // إزالة الأزرار المخصصة القديمة
+  container.querySelectorAll('.type-btn[data-custom="1"]').forEach(b => b.remove());
+  // إضافة الأزرار المخصصة
+  const customTypes = groupData.meta.customTypes || {};
+  Object.values(customTypes).forEach(ct => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'type-btn';
+    btn.dataset.type = ct.name;
+    btn.dataset.custom = '1';
+    btn.textContent = '⭐ ' + ct.name;
+    btn.onclick = () => openEventModal(ct.name, ct.name);
+    container.appendChild(btn);
+  });
+  // زر "أضف المزيد" (دائماً في النهاية)
+  let addBtn = container.querySelector('#addMoreBtn');
+  if (!addBtn) {
+    addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.id = 'addMoreBtn';
+    addBtn.className = 'type-btn';
+    addBtn.style.borderStyle = 'dashed';
+    addBtn.textContent = '➕ أضف المزيد';
+    addBtn.onclick = openCustomTypeModal;
+    container.appendChild(addBtn);
+  }
 }
 
 function openEventModal(type, subType) {
-  closeModal('quickAddModal');
   document.getElementById('evDate').value = fmt(new Date());
   document.getElementById('evTitle').value = subType ? subType : (type || '');
   document.getElementById('evTime').value = '';
@@ -745,6 +766,13 @@ function openEventModal(type, subType) {
     const select = document.getElementById('evType');
     const exists = Array.from(select.options).some(o => o.value === type);
     if (exists) select.value = type;
+    else {
+      // نوع مخصص: نضيفه للقائمة مؤقتاً
+      const opt = document.createElement('option');
+      opt.value = type; opt.textContent = '⭐ ' + type;
+      select.appendChild(opt);
+      select.value = type;
+    }
   }
   document.getElementById('eventModal').classList.remove('hidden');
 }
@@ -860,7 +888,6 @@ function shiftPeriod(delta) {
 }
 function render() {
   if (!currentUser) return;
-  // إظهار شارة الهوست
   document.getElementById('hostBadge').classList.toggle('hidden', !isHost());
   renderMembers();
   renderCalendar();
@@ -1062,7 +1089,7 @@ window._pickSub = pickSub;
 window.openDataModal = openDataModal;
 window.openSettingsModal = openSettingsModal;
 window.openMessagesModal = openMessagesModal;
-window.openQuickAdd = openQuickAdd;
+window.openCustomTypeModal = openCustomTypeModal;
 window.closeModal = closeModal;
 window.logout = logout;
 window.setView = setView;
@@ -1081,6 +1108,7 @@ window.kickMember = kickMember;
 window.banMember = banMember;
 window.toggleChatLock = toggleChatLock;
 window.deleteGroup = deleteGroup;
+window.addCustomType = addCustomType;
 
 window.addEventListener('load', () => {
   document.getElementById('typeSelect').addEventListener('change', updateGroupRow);
