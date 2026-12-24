@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jadwil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0f172a; --card:#1e293b; --input:#0f172a; --border:#334155;
@@ -15,7 +18,7 @@ body.light{
   --text:#0f172a; --muted:#64748b; --accent:#2563eb; --accent2:#1d4ed8;
 }
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-body{margin:0;background:var(--bg);color:var(--text);padding:16px;transition:.2s}
+body{margin:0;background:var(--bg);color:var(--text);padding:16px;transition:.2s;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
 h1,h2,h3{margin:0 0 12px}
 .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
 input,select,button,textarea{padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:14px;width:100%}
@@ -136,23 +139,244 @@ button.danger{background:var(--danger)}
 .group-item .gname{flex:1;font-size:13px;font-weight:bold}
 .group-item .gtype{font-size:10px;opacity:.7}
 .group-item .gicon{font-size:16px}
+  /* ============ Landing Page ============ */
+.landing-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  border-radius: 24px;
+  margin: -16px;
+  position: relative;
+  overflow: hidden;
+}
+.landing-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.landing-wrapper::after {
+  content: '';
+  position: absolute;
+  bottom: -50%;
+  left: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(168,85,247,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+.landing-content {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  width: 100%;
+}
+.landing-logo {
+  font-size: 64px;
+  margin-bottom: 8px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.landing-title {
+  font-size: 48px;
+  font-weight: 900;
+  margin: 0 0 12px;
+  background: linear-gradient(135deg, #3b82f6, #a855f7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.landing-subtitle {
+  font-size: 18px;
+  color: var(--muted);
+  margin: 0 0 32px;
+  line-height: 1.7;
+}
+.landing-cta {
+  padding: 18px 56px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  transition: all .3s;
+  box-shadow: 0 8px 24px rgba(59,130,246,0.4);
+  width: auto;
+  margin-bottom: 48px;
+}
+.landing-cta:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 32px rgba(59,130,246,0.6);
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 48px;
+  width: 100%;
+}
+.feature-card {
+  background: rgba(30,41,59,0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(59,130,246,0.2);
+  padding: 24px 16px;
+  border-radius: 16px;
+  text-align: center;
+  transition: all .3s;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(59,130,246,0.5);
+  box-shadow: 0 8px 24px rgba(59,130,246,0.2);
+}
+.feature-card .feature-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+.feature-card h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+  color: var(--text);
+}
+.feature-card p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.5;
+}
+.about-card {
+  background: rgba(30,41,59,0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(59,130,246,0.2);
+  padding: 28px;
+  border-radius: 20px;
+  text-align: right;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.about-card h3 {
+  color: var(--accent);
+  font-size: 20px;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.about-card .about-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 15px;
+}
+.about-card .about-item .about-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.about-card .about-item a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: .2s;
+}
+.about-card .about-item a:hover {
+  text-decoration: underline;
+}
+.about-card .bold-note {
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(59,130,246,0.1);
+  padding: 12px 16px;
+  border-radius: 10px;
+  border-right: 3px solid var(--accent);
+  margin-top: 12px;
+}
+.landing-footer {
+  margin-top: 32px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
 </style>
 </head>
 <body>
 
 <!-- ============ الصفحة الرئيسية (Landing) ============ -->
+<!-- ============ الصفحة الرئيسية (Landing) ============ -->
 <div id="landingPage">
-  <div class="landing">
-    <h1>📅 Jadwil</h1>
-    <p>أداة خفيفة لجدولة مواعيد العائلة والأصدقاء مع تقويم مشترك ومزامنة فورية بين كل الأجهزة.</p>
-    <button type="button" class="login-btn" onclick="showAuthScreen()">تسجيل الدخول</button>
+  <div class="landing-wrapper">
+    <div class="landing-content">
+      <div class="landing-logo">📅</div>
+      <h1 class="landing-title">Jadwil</h1>
+      <p class="landing-subtitle">
+        أداة خفيفة لجدولة مواعيد العائلة والأصدقاء<br>
+        تقويم مشترك • مزامنة فورية • دردشة جماعية
+      </p>
+      <button type="button" class="landing-cta" onclick="showAuthScreen()">
+        🚀 تسجيل الدخول
+      </button>
 
-    <div class="about-section">
-      <h3>About Us</h3>
-      <p>📞 <strong>056 335 4145</strong></p>
-      <p>📧 <strong>Abadi14.alwabari14@outlook.com</strong></p>
-      <p class="bold-note">هذا الموقع تمت برمجته عن طريق الذكاء الاصطناعي</p>
-      <p>🔗 <a href="https://github.com/Abdullah-alwabari" target="_blank">github.com/Abdullah-alwabari</a></p>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📅</div>
+          <h3>تقويم مشترك</h3>
+          <p>كل الأعضاء يشوفون نفس المواعيد</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h3>مزامنة فورية</h3>
+          <p>أي موعد يظهر عند الكل مباشرة</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <h3>دردشة جماعية</h3>
+          <p>تواصل مع أعضاء القروب</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👑</div>
+          <h3>تحكم الهوست</h3>
+          <p>إدارة الأعضاء والمحادثات</p>
+        </div>
+      </div>
+
+      <div class="about-card">
+        <h3>📌 About Us</h3>
+        <div class="about-item">
+          <span class="about-icon">📞</span>
+          <strong>056 335 4145</strong>
+        </div>
+        <div class="about-item">
+          <span class="about-icon">📧</span>
+          <strong>Abadi14.alwabari14@outlook.com</strong>
+        </div>
+        <div class="about-item">
+          <span class="about-icon">🔗</span>
+          <a href="https://github.com/Abdullah-alwabari" target="_blank">
+            github.com/Abdullah-alwabari
+          </a>
+        </div>
+        <div class="bold-note">
+          ⚠️ هذا الموقع تمت برمجته عن طريق الذكاء الاصطناعي
+        </div>
+      </div>
+
+      <div class="landing-footer">
+        © 2026 Jadwil — جميع الحقوق محفوظة
+      </div>
     </div>
   </div>
 </div>
