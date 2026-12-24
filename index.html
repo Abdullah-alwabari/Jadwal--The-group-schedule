@@ -28,6 +28,15 @@ button.danger{background:var(--danger)}
 .hidden{display:none!important}
 .badge{background:var(--border);padding:4px 10px;border-radius:20px;font-size:12px}
 .host-badge{background:#f59e0b;color:#000;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:bold;margin-right:4px}
+.landing{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px}
+.landing h1{font-size:42px;margin:0}
+.landing p{color:var(--muted);max-width:500px;line-height:1.7}
+.landing .login-btn{padding:16px 48px;font-size:18px;border-radius:50px;width:auto}
+.about-section{margin-top:40px;max-width:600px;text-align:right;background:var(--card);padding:20px;border-radius:14px;border:1px solid var(--border)}
+.about-section h3{margin-top:0;color:var(--accent)}
+.about-section p{margin:8px 0;color:var(--text)}
+.about-section a{color:var(--accent);text-decoration:none}
+.about-section .bold-note{font-weight:bold;color:var(--accent)}
 .layout{display:grid;grid-template-columns:280px 1fr;gap:16px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}}
 .member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--input);margin-bottom:8px}
@@ -119,35 +128,62 @@ button.danger{background:var(--danger)}
 .member-control{display:flex;align-items:center;gap:8px;padding:6px;background:var(--card);border-radius:8px;margin-bottom:6px}
 .member-control .name{flex:1;font-size:13px}
 .member-control button{width:auto;padding:4px 8px;font-size:11px;margin-left:4px}
+.groups-sidebar{background:var(--input);border-radius:10px;padding:12px;margin-bottom:12px}
+.groups-sidebar h4{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.group-item{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:var(--card);margin-bottom:6px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.group-item:hover{border-color:var(--accent)}
+.group-item.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.group-item .gname{flex:1;font-size:13px;font-weight:bold}
+.group-item .gtype{font-size:10px;opacity:.7}
+.group-item .gicon{font-size:16px}
 </style>
 </head>
 <body>
 
-<div class="card" id="loginCard">
-<h1>📅 Jadwil</h1>
-<p>سجّل دخولك:</p>
-<div class="row">
-<input id="nameInput" placeholder="اسمك">
-<select id="typeSelect">
-<option value="فردي">فردي</option>
-<option value="عائلة">عائلة</option>
-<option value="أصدقاء">أصدقاء</option>
-</select>
-</div>
-<div class="row" style="margin-top:10px" id="groupRow">
-<input id="groupInput" placeholder="رقم أو اسم القروب">
-</div>
-<div class="row" style="margin-top:10px" id="passRow">
-<input id="passInput" type="password" placeholder="كلمة مرور القروب (إذا وجدت)">
-</div>
-<div class="row" style="margin-top:10px">
-<button type="button" id="loginBtn">دخول</button>
-</div>
-<p style="font-size:12px;color:var(--muted);margin-top:10px">
-لو اخترت "فردي" بينشأ لك قروب خاص تلقائياً. لو "عائلة" أو "أصدقاء" اكتب رقم/اسم القروب.
-</p>
+<!-- ============ الصفحة الرئيسية (Landing) ============ -->
+<div id="landingPage">
+  <div class="landing">
+    <h1>📅 Jadwil</h1>
+    <p>أداة خفيفة لجدولة مواعيد العائلة والأصدقاء مع تقويم مشترك ومزامنة فورية بين كل الأجهزة.</p>
+    <button type="button" class="login-btn" onclick="showAuthScreen()">تسجيل الدخول</button>
+
+    <div class="about-section">
+      <h3>About Us</h3>
+      <p>📞 <strong>056 335 4145</strong></p>
+      <p>📧 <strong>Abadi14.alwabari14@outlook.com</strong></p>
+      <p class="bold-note">هذا الموقع تمت برمجته عن طريق الذكاء الاصطناعي</p>
+      <p>🔗 <a href="https://github.com/Abdullah-alwabari" target="_blank">github.com/Abdullah-alwabari</a></p>
+    </div>
+  </div>
 </div>
 
+<!-- ============ شاشة تسجيل الدخول / إنشاء حساب ============ -->
+<div id="authScreen" class="hidden">
+  <div class="card" style="max-width:420px;margin:40px auto;">
+    <h2 id="authTitle">تسجيل الدخول</h2>
+    <div class="row">
+      <input id="authEmail" type="email" placeholder="الإيميل">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="authPassword" type="password" placeholder="كلمة المرور">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="authName" type="text" placeholder="اسمك (لإنشاء حساب جديد فقط)">
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="authSubmitBtn" onclick="authSubmit()">دخول</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="secondary" onclick="toggleAuthMode()" id="authToggleBtn">إنشاء حساب جديد</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="secondary" onclick="backToLanding()">رجوع</button>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:10px" id="authError"></p>
+  </div>
+</div>
+
+<!-- ============ التطبيق ============ -->
 <div id="app" class="hidden">
 <div class="card">
 <div class="row" style="align-items:center">
@@ -162,11 +198,22 @@ button.danger{background:var(--danger)}
 <div style="max-width:130px"><button type="button" class="secondary" onclick="logout()">خروج</button></div>
 </div>
 </div>
+
 <div class="layout">
+<!-- الشريط الجانبي: القروبات + الأعضاء -->
 <div class="card">
 <h3>👥 أعضاء القروب</h3>
 <div id="membersList"><div class="loading">جاري التحميل...</div></div>
+
+<div class="groups-sidebar">
+<h4>📁 قروباتي</h4>
+<div id="groupsList"></div>
+<div class="row" style="margin-top:8px">
+<button type="button" class="secondary" onclick="openJoinGroupModal()">➕ انضم لقروب</button>
 </div>
+</div>
+</div>
+
 <div class="card">
 <div class="view-switch">
 <button type="button" id="btnDay" onclick="setView('day')">يومي</button>
@@ -200,6 +247,7 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
+<!-- نافذة البيانات -->
 <div class="modal-bg hidden" id="dataModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dataModal')">✕</button>
@@ -224,6 +272,7 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
+<!-- نافذة الإعدادات -->
 <div class="modal-bg hidden" id="settingsModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('settingsModal')">✕</button>
@@ -270,6 +319,7 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
+<!-- نافذة إضافة موعد -->
 <div class="modal-bg hidden" id="eventModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('eventModal')">✕</button>
@@ -301,6 +351,7 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
+<!-- نافذة اليوم -->
 <div class="modal-bg hidden" id="dayModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dayModal')">✕</button>
@@ -312,6 +363,7 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
+<!-- نافذة الرسائل -->
 <div class="modal-bg hidden" id="messagesModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('messagesModal')">✕</button>
@@ -327,6 +379,7 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
+<!-- نافذة نشاط مخصص -->
 <div class="modal-bg hidden" id="customTypeModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('customTypeModal')">✕</button>
@@ -341,10 +394,33 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
+<!-- نافذة الانضمام لقروب -->
+<div class="modal-bg hidden" id="joinGroupModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('joinGroupModal')">✕</button>
+<h3>➕ انضم لقروب</h3>
+<div class="row">
+<input id="joinGroupName" placeholder="اسم القروب">
+<select id="joinGroupType">
+<option value="عائلة">عائلة</option>
+<option value="أصدقاء">أصدقاء</option>
+<option value="فردي">فردي</option>
+</select>
+</div>
+<div class="row" style="margin-top:10px">
+<input id="joinGroupPass" type="password" placeholder="كلمة مرور القروب (إذا وجدت)">
+</div>
+<div class="row" style="margin-top:12px">
+<button type="button" onclick="joinGroup()">انضم</button>
+</div>
+</div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getDatabase, ref, onValue, set, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
@@ -358,6 +434,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const db = getDatabase(app);
 
 const PALETTE = ['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16'];
@@ -370,30 +447,232 @@ const SUB_TYPES = {
   'ترفيه': ['سينما', 'مطعم', 'ألعاب', 'قهوة', 'حديقة']
 };
 
-let currentUser = null;
+let currentUser = null; // Firebase Auth user
+let userProfile = { name: '', email: '', color: '', phone: '', image: '' };
+let currentGroup = null;
+let currentGroupData = { members: {}, users: {}, events: {}, messages: {}, meta: {} };
+let userGroups = {}; // { groupName: true }
 let currentDate = new Date();
 let currentView = 'month';
 let selectedDay = null;
 let tempImage = '';
-let groupData = { members: {}, users: {}, events: {}, messages: {}, meta: {} };
 let unsubGroup = null;
+let unsubUser = null;
 let currentTheme = 'dark';
+let authMode = 'login'; // 'login' or 'signup'
 
 function randomColor() { return PALETTE[Math.floor(Math.random()*PALETTE.length)]; }
 function fmt(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function isHost() { return currentGroupData.meta && currentGroupData.meta.host === currentUser.uid; }
 
-function isHost() {
-  return groupData.meta && groupData.meta.host === currentUser.name;
+// ============ التنقل بين الصفحات ============
+function showAuthScreen() {
+  document.getElementById('landingPage').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+}
+function backToLanding() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('landingPage').classList.remove('hidden');
+}
+function toggleAuthMode() {
+  authMode = authMode === 'login' ? 'signup' : 'login';
+  document.getElementById('authTitle').textContent = authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
+  document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? 'دخول' : 'إنشاء حساب';
+  document.getElementById('authToggleBtn').textContent = authMode === 'login' ? 'إنشاء حساب جديد' : 'لدي حساب بالفعل';
+  document.getElementById('authName').classList.toggle('hidden', authMode === 'login');
+  document.getElementById('authError').textContent = '';
 }
 
-function updateGroupRow() {
-  const t = document.getElementById('typeSelect').value;
-  document.getElementById('groupRow').style.display = (t === 'فردي') ? 'none' : 'flex';
-  document.getElementById('passRow').style.display = (t === 'فردي') ? 'none' : 'flex';
+// ============ المصادقة ============
+async function authSubmit() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value.trim();
+  const name = document.getElementById('authName').value.trim();
+  const errEl = document.getElementById('authError');
+  errEl.textContent = '';
+
+  if (!email || !password) { errEl.textContent = 'الإيميل وكلمة المرور إجباريان'; return; }
+  if (authMode === 'signup' && !name) { errEl.textContent = 'اكتب اسمك'; return; }
+
+  try {
+    if (authMode === 'signup') {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      // إنشاء ملف المستخدم في قاعدة البيانات
+      await set(ref(db, 'users/' + cred.user.uid), {
+        name: name,
+        email: email,
+        color: randomColor(),
+        phone: '',
+        image: '',
+        groups: {}
+      });
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
 }
 
+async function logout() {
+  if (currentGroup) {
+    await leaveGroup(currentGroup);
+  }
+  if (unsubGroup) { unsubGroup(); unsubGroup = null; }
+  if (unsubUser) { unsubUser(); unsubUser = null; }
+  signOut(auth);
+}
+
+// ============ حالة المصادقة ============
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('landingPage').classList.add('hidden');
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    loadUserProfile();
+  } else {
+    currentUser = null;
+    userProfile = {};
+    currentGroup = null;
+    currentGroupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
+    userGroups = {};
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('landingPage').classList.remove('hidden');
+    document.getElementById('authScreen').classList.add('hidden');
+  }
+});
+
+function loadUserProfile() {
+  if (unsubUser) unsubUser();
+  const userRef = ref(db, 'users/' + currentUser.uid);
+  unsubUser = onValue(userRef, (snap) => {
+    if (snap.exists()) {
+      userProfile = snap.val();
+      userGroups = userProfile.groups || {};
+      document.getElementById('userName').textContent = userProfile.name || currentUser.email;
+      renderGroupsList();
+      // إذا ما فيه قروب محدد، اختر أول قروب
+      if (!currentGroup) {
+        const groups = Object.keys(userGroups);
+        if (groups.length) switchGroup(groups[0]);
+      }
+    } else {
+      // إنشاء ملف إذا ما موجود
+      set(userRef, { name: currentUser.email, email: currentUser.email, color: randomColor(), phone: '', image: '', groups: {} });
+    }
+  });
+}
+
+// ============ القروبات ============
+function renderGroupsList() {
+  const list = document.getElementById('groupsList');
+  const groups = Object.keys(userGroups);
+  if (!groups.length) {
+    list.innerHTML = '<p style="color:var(--muted);font-size:12px">لا توجد قروبات. انضم لقروب أو أنشئ واحداً.</p>';
+    return;
+  }
+  let html = '';
+  groups.forEach(g => {
+    const active = g === currentGroup;
+    html += '<div class="group-item '+(active?'active':'')+'" onclick="window._switchGroup(\''+g+'\')">'+
+      '<span class="gicon">📁</span>'+
+      '<div class="gname">'+g+'</div>'+
+      '</div>';
+  });
+  list.innerHTML = html;
+}
+
+function switchGroup(groupName) {
+  currentGroup = groupName;
+  currentGroupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
+  if (unsubGroup) unsubGroup();
+  const groupRef = ref(db, 'groups/' + groupName);
+  unsubGroup = onValue(groupRef, (snapshot) => {
+    const data = snapshot.val() || {};
+    currentGroupData = {
+      members: data.members || {},
+      users: data.users || {},
+      events: data.events || {},
+      messages: data.messages || {},
+      meta: data.meta || {}
+    };
+    if (!currentGroupData.members[currentUser.uid]) {
+      // المستخدم مو عضو في هذا القروب (يمكن انطرد)
+      showToast('⚠️ لم تعد عضواً في هذا القروب');
+      leaveGroup(groupName);
+      return;
+    }
+    document.getElementById('hostBadge').classList.toggle('hidden', !isHost());
+    document.getElementById('userGroup').textContent = 'القروب: ' + currentGroup;
+    render();
+    renderCustomTypeButtons();
+  });
+  renderGroupsList();
+}
+
+function leaveGroup(groupName) {
+  const updates = {};
+  updates['users/' + currentUser.uid + '/groups/' + groupName] = null;
+  updates['groups/' + groupName + '/members/' + currentUser.uid] = null;
+  updates['groups/' + groupName + '/users/' + currentUser.uid] = null;
+  set(ref(db), updates).then(() => {
+    if (currentGroup === groupName) {
+      currentGroup = null;
+      const groups = Object.keys(userGroups);
+      if (groups.length) switchGroup(groups[0]);
+      else renderGroupsList();
+    }
+  });
+}
+
+function openJoinGroupModal() {
+  document.getElementById('joinGroupName').value = '';
+  document.getElementById('joinGroupPass').value = '';
+  document.getElementById('joinGroupModal').classList.remove('hidden');
+}
+
+async function joinGroup() {
+  const group = document.getElementById('joinGroupName').value.trim();
+  const type = document.getElementById('joinGroupType').value;
+  const pass = document.getElementById('joinGroupPass').value.trim();
+  if (!group) { alert('اكتب اسم القروب'); return; }
+
+  // التحقق من كلمة المرور
+  const metaSnap = await get(ref(db, 'groups/' + group + '/meta'));
+  const meta = metaSnap.exists() ? metaSnap.val() : {};
+  if (meta.password && meta.password !== pass) { alert('كلمة المرور غير صحيحة'); return; }
+  if (meta.banned && meta.banned[currentUser.uid]) { alert('أنت ممنوع من الدخول'); return; }
+
+  // إضافة المستخدم للقروب
+  const updates = {};
+  updates['groups/' + group + '/members/' + currentUser.uid] = true;
+  updates['groups/' + group + '/users/' + currentUser.uid] = {
+    name: userProfile.name,
+    color: userProfile.color || randomColor(),
+    phone: userProfile.phone || '',
+    email: userProfile.email || '',
+    image: userProfile.image || ''
+  };
+  updates['users/' + currentUser.uid + '/groups/' + group] = true;
+  await set(ref(db), updates);
+
+  // تعيين الهوست إذا ما فيه هوست
+  const metaSnap2 = await get(ref(db, 'groups/' + group + '/meta'));
+  const meta2 = metaSnap2.exists() ? metaSnap2.val() : {};
+  if (!meta2.host) {
+    await set(ref(db, 'groups/' + group + '/meta/host'), currentUser.uid);
+  }
+
+  closeModal('joinGroupModal');
+  switchGroup(group);
+  showToast('✅ انضممت للقروب: ' + group);
+}
+
+// ============ باقي الوظائف (نفس الكود السابق) ============
+function updateGroupRow() {}
 function applyTheme(theme) {
   currentTheme = theme;
   if (theme === 'light') document.body.classList.add('light');
@@ -404,143 +683,18 @@ function applyTheme(theme) {
 }
 function setTheme(theme) { applyTheme(theme); }
 
-async function login() {
-  const name = document.getElementById('nameInput').value.trim();
-  const type = document.getElementById('typeSelect').value;
-  let group = document.getElementById('groupInput').value.trim();
-  const pass = document.getElementById('passInput').value.trim();
-
-  if (!name) { alert('اكتب اسمك'); return; }
-  if (type === 'فردي') {
-    group = 'فردي-' + name + '-' + Date.now().toString().slice(-4);
-  } else {
-    if (!group) { alert('اكتب رقم أو اسم القروب'); return; }
-  }
-
-  // التحقق من كلمة المرور
-  if (type !== 'فردي') {
-    const metaRef = ref(db, 'groups/' + group + '/meta');
-    const metaSnap = await get(metaRef);
-    const meta = metaSnap.exists() ? metaSnap.val() : {};
-    if (meta.password && meta.password !== pass) {
-      alert('كلمة المرور غير صحيحة');
-      return;
-    }
-    if (meta.banned && meta.banned[name]) {
-      alert('أنت ممنوع من الدخول لهذا القروب');
-      return;
-    }
-  }
-
-  const userRef = ref(db, 'groups/' + group + '/users/' + name);
-  const snap = await get(userRef);
-  let user;
-  if (snap.exists()) {
-    user = snap.val();
-  } else {
-    user = { name, group, type, color: randomColor(), phone:'', email:'', image:'' };
-    await set(userRef, user);
-    await set(ref(db, 'groups/' + group + '/members/' + name), true);
-  }
-
-  // تعيين الهوست إذا ما فيه هوست (أول من يدخل القروب)
-  const metaRef2 = ref(db, 'groups/' + group + '/meta');
-  const metaSnap2 = await get(metaRef2);
-  const meta2 = metaSnap2.exists() ? metaSnap2.val() : {};
-  if (!meta2.host) {
-    await set(ref(db, 'groups/' + group + '/meta/host'), name);
-  }
-
-  currentUser = user;
-  try { localStorage.setItem('family_schedule_user', JSON.stringify({ name, group })); } catch(e) {}
-  enterApp();
-}
-
-function enterApp() {
-  document.getElementById('loginCard').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  document.getElementById('userName').textContent = currentUser.name;
-  document.getElementById('userGroup').textContent = 'القروب: ' + currentUser.group;
-  document.getElementById('userType').textContent = currentUser.type;
-
-  if (unsubGroup) unsubGroup();
-  const groupRef = ref(db, 'groups/' + currentUser.group);
-  unsubGroup = onValue(groupRef, (snapshot) => {
-    const data = snapshot.val() || {};
-    groupData = {
-      members: data.members || {},
-      users: data.users || {},
-      events: data.events || {},
-      messages: data.messages || {},
-      meta: data.meta || {}
-    };
-    if (groupData.users[currentUser.name]) currentUser = groupData.users[currentUser.name];
-    if (groupData.meta.banned && groupData.meta.banned[currentUser.name]) {
-      alert('تم منعك من القروب');
-      forceLogout();
-      return;
-    }
-    if (!groupData.members[currentUser.name]) {
-      alert('تم إخراجك من القروب');
-      forceLogout();
-      return;
-    }
-    render();
-    renderCustomTypeButtons();
-  });
-}
-
-function forceLogout() {
-  if (unsubGroup) { unsubGroup(); unsubGroup = null; }
-  currentUser = null;
-  groupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
-  try { localStorage.removeItem('family_schedule_user'); } catch(e) {}
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('loginCard').classList.remove('hidden');
-  document.getElementById('nameInput').value = '';
-  document.getElementById('groupInput').value = '';
-  document.getElementById('passInput').value = '';
-}
-
-async function logout() {
-  if (currentUser && currentUser.type !== 'فردي') {
-    if (confirm('الخروج سيُخرجك من القروب. متأكد؟')) {
-      const groupName = currentUser.group;
-      const myName = currentUser.name;
-      const otherMembers = Object.keys(groupData.members || {}).filter(n => n !== myName);
-      // إذا أنا آخر عضو → حذف القروب بالكامل
-      if (otherMembers.length === 0) {
-        await remove(ref(db, 'groups/' + groupName));
-        showToast('✅ تم حذف القروب (كنت آخر عضو)');
-        forceLogout();
-        return;
-      }
-      // إذا أنا الهوست → أنقل الهوست لعضو ثاني
-      if (isHost()) {
-        await set(ref(db, 'groups/' + groupName + '/meta/host'), otherMembers[0]);
-      }
-      // أحذف نفسي من الأعضاء
-      await remove(ref(db, 'groups/' + groupName + '/members/' + myName));
-      await remove(ref(db, 'groups/' + groupName + '/users/' + myName));
-      forceLogout();
-    }
-  } else {
-    forceLogout();
-  }
-}
-
 function openDataModal() {
-  document.getElementById('dataPhone').value = currentUser.phone || '';
-  document.getElementById('dataEmail').value = currentUser.email || '';
-  document.getElementById('dataColor').value = currentUser.color || '#3b82f6';
-  tempImage = currentUser.image || '';
+  document.getElementById('dataPhone').value = userProfile.phone || '';
+  document.getElementById('dataEmail').value = userProfile.email || '';
+  document.getElementById('dataColor').value = userProfile.color || '#3b82f6';
+  tempImage = userProfile.image || '';
   updateImagePreview();
   document.getElementById('dataModal').classList.remove('hidden');
 }
 function updateImagePreview() {
   const box = document.getElementById('imgPreview');
   if (tempImage) box.innerHTML = '<img src="'+tempImage+'" alt="">';
-  else box.textContent = (currentUser.name || '؟').charAt(0);
+  else box.textContent = (userProfile.name || '؟').charAt(0);
 }
 function onImagePicked(e) {
   const file = e.target.files[0];
@@ -575,21 +729,21 @@ function compressImage(dataUrl, maxW, maxH, quality, cb) {
 }
 async function saveData() {
   const updated = {
-    ...currentUser,
+    ...userProfile,
     phone: document.getElementById('dataPhone').value.trim(),
     email: document.getElementById('dataEmail').value.trim(),
     image: tempImage,
     color: document.getElementById('dataColor').value
   };
-  await set(ref(db, 'groups/' + currentUser.group + '/users/' + currentUser.name), updated);
-  currentUser = updated;
+  await set(ref(db, 'users/' + currentUser.uid), updated);
+  userProfile = updated;
   closeModal('dataModal');
   showToast('✅ تم حفظ البيانات');
 }
 
 function openSettingsModal() {
-  document.getElementById('groupPassInput').value = groupData.meta.password || '';
-  const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentUser.group);
+  document.getElementById('groupPassInput').value = currentGroupData.meta.password || '';
+  const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentGroup);
   document.getElementById('shareBox').innerHTML =
     'شارك هذا الرابط مع أعضاء القروب:<br><span class="link" onclick="copyShareLink()">' + link + '</span>';
 
@@ -621,46 +775,48 @@ function openSettingsModal() {
 
 function renderHostMembers() {
   const list = document.getElementById('hostMembersList');
-  const members = Object.keys(groupData.members || {});
+  const members = Object.keys(currentGroupData.members || {});
   if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">لا يوجد أعضاء</p>'; return; }
   let html = '';
-  members.forEach(name => {
-    if (name === currentUser.name) return;
-    const u = groupData.users[name] || {};
+  members.forEach(uid => {
+    if (uid === currentUser.uid) return;
+    const u = currentGroupData.users[uid] || {};
     html += '<div class="member-control">'+
       '<div class="color-dot" style="background:'+(u.color||'#3b82f6')+'"></div>'+
-      '<div class="name">'+name+'</div>'+
-      '<button type="button" class="danger" onclick="kickMember(\''+name+'\')">طرد</button>'+
-      '<button type="button" class="secondary" onclick="banMember(\''+name+'\')">منع</button>'+
+      '<div class="name">'+(u.name||uid)+'</div>'+
+      '<button type="button" class="danger" onclick="kickMember(\''+uid+'\')">طرد</button>'+
+      '<button type="button" class="secondary" onclick="banMember(\''+uid+'\')">منع</button>'+
       '</div>';
   });
   list.innerHTML = html || '<p style="color:var(--muted)">لا يوجد أعضاء آخرون</p>';
 }
 
-async function kickMember(name) {
-  if (!confirm('طرد ' + name + ' من القروب؟')) return;
-  await remove(ref(db, 'groups/' + currentUser.group + '/members/' + name));
-  await remove(ref(db, 'groups/' + currentUser.group + '/users/' + name));
-  showToast('✅ تم طرد ' + name);
+async function kickMember(uid) {
+  if (!confirm('طرد العضو؟')) return;
+  await remove(ref(db, 'groups/' + currentGroup + '/members/' + uid));
+  await remove(ref(db, 'groups/' + currentGroup + '/users/' + uid));
+  await remove(ref(db, 'users/' + uid + '/groups/' + currentGroup));
+  showToast('✅ تم الطرد');
 }
-async function banMember(name) {
-  if (!confirm('منع ' + name + ' من الدخول للقروب؟')) return;
-  await set(ref(db, 'groups/' + currentUser.group + '/meta/banned/' + name), true);
-  await remove(ref(db, 'groups/' + currentUser.group + '/members/' + name));
-  await remove(ref(db, 'groups/' + currentUser.group + '/users/' + name));
-  showToast('✅ تم منع ' + name);
+async function banMember(uid) {
+  if (!confirm('منع العضو من الدخول؟')) return;
+  await set(ref(db, 'groups/' + currentGroup + '/meta/banned/' + uid), true);
+  await remove(ref(db, 'groups/' + currentGroup + '/members/' + uid));
+  await remove(ref(db, 'groups/' + currentGroup + '/users/' + uid));
+  await remove(ref(db, 'users/' + uid + '/groups/' + currentGroup));
+  showToast('✅ تم المنع');
 }
 
 function updateChatLockBtn() {
   const btn = document.getElementById('chatLockBtn');
   if (!btn) return;
-  const locked = groupData.meta && groupData.meta.chatLocked;
+  const locked = currentGroupData.meta && currentGroupData.meta.chatLocked;
   btn.textContent = locked ? '🔓 فتح المحادثات' : '🔒 قفل المحادثات';
 }
 async function toggleChatLock() {
   if (!isHost()) return;
-  const current = groupData.meta && groupData.meta.chatLocked;
-  await set(ref(db, 'groups/' + currentUser.group + '/meta/chatLocked'), !current);
+  const current = currentGroupData.meta && currentGroupData.meta.chatLocked;
+  await set(ref(db, 'groups/' + currentGroup + '/meta/chatLocked'), !current);
   showToast(!current ? '✅ تم قفل المحادثات' : '✅ تم فتح المحادثات');
   updateChatLockBtn();
 }
@@ -668,7 +824,7 @@ async function toggleChatLock() {
 async function saveGroupPassword() {
   if (!isHost()) { alert('كلمة المرور للهوست فقط'); return; }
   const pass = document.getElementById('groupPassInput').value.trim();
-  await set(ref(db, 'groups/' + currentUser.group + '/meta/password'), pass);
+  await set(ref(db, 'groups/' + currentGroup + '/meta/password'), pass);
   showToast(pass ? '✅ تم حفظ كلمة المرور' : '✅ تم إلغاء كلمة المرور');
 }
 
@@ -676,13 +832,17 @@ async function deleteGroup() {
   if (!isHost()) { alert('حذف القروب للهوست فقط'); return; }
   if (!confirm('⚠️ حذف القروب نهائياً؟ لا يمكن التراجع!')) return;
   if (!confirm('تأكيد أخير: سيتم حذف كل الأعضاء والمواعيد والرسائل.')) return;
-  await remove(ref(db, 'groups/' + currentUser.group));
+  await remove(ref(db, 'groups/' + currentGroup));
+  // إزالة القروب من ملفات الأعضاء
+  Object.keys(currentGroupData.members || {}).forEach(uid => {
+    remove(ref(db, 'users/' + uid + '/groups/' + currentGroup));
+  });
   showToast('✅ تم حذف القروب');
-  forceLogout();
+  currentGroup = null;
 }
 
 function copyShareLink() {
-  const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentUser.group);
+  const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentGroup);
   navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط'));
 }
 
@@ -713,7 +873,6 @@ function pickSub(sub) {
   openEventModal(type, sub);
 }
 
-// ============ أنواع مخصصة ============
 function openCustomTypeModal() {
   document.getElementById('customTypeInput').value = '';
   document.getElementById('customTypeModal').classList.remove('hidden');
@@ -722,16 +881,14 @@ async function addCustomType() {
   const name = document.getElementById('customTypeInput').value.trim();
   if (!name) { alert('اكتب اسم النشاط'); return; }
   const id = 'custom-' + Date.now();
-  await set(ref(db, 'groups/' + currentUser.group + '/meta/customTypes/' + id), { name, by: currentUser.name });
+  await set(ref(db, 'groups/' + currentGroup + '/meta/customTypes/' + id), { name, by: currentUser.uid });
   closeModal('customTypeModal');
   showToast('✅ تم إضافة النشاط: ' + name);
 }
 function renderCustomTypeButtons() {
   const container = document.getElementById('typeButtons');
-  // إزالة الأزرار المخصصة القديمة
   container.querySelectorAll('.type-btn[data-custom="1"]').forEach(b => b.remove());
-  // إضافة الأزرار المخصصة
-  const customTypes = groupData.meta.customTypes || {};
+  const customTypes = currentGroupData.meta.customTypes || {};
   Object.values(customTypes).forEach(ct => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -742,7 +899,6 @@ function renderCustomTypeButtons() {
     btn.onclick = () => openEventModal(ct.name, ct.name);
     container.appendChild(btn);
   });
-  // زر "أضف المزيد" (دائماً في النهاية)
   let addBtn = container.querySelector('#addMoreBtn');
   if (!addBtn) {
     addBtn = document.createElement('button');
@@ -767,7 +923,6 @@ function openEventModal(type, subType) {
     const exists = Array.from(select.options).some(o => o.value === type);
     if (exists) select.value = type;
     else {
-      // نوع مخصص: نضيفه للقائمة مؤقتاً
       const opt = document.createElement('option');
       opt.value = type; opt.textContent = '⭐ ' + type;
       select.appendChild(opt);
@@ -796,78 +951,64 @@ async function addEvent() {
   const ev = {
     id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
     title, type, date, time, place, desc,
-    by: currentUser.name,
-    color: currentUser.color,
+    by: currentUser.uid,
+    byName: userProfile.name,
+    color: userProfile.color || '#3b82f6',
     createdAt: Date.now()
   };
-  await set(ref(db, 'groups/' + currentUser.group + '/events/' + ev.id), ev);
+  await set(ref(db, 'groups/' + currentGroup + '/events/' + ev.id), ev);
   closeModal('eventModal');
   showToast('✅ تم إضافة الموعد');
 }
 async function deleteEvent(id) {
   if (!confirm('حذف الموعد؟')) return;
-  await remove(ref(db, 'groups/' + currentUser.group + '/events/' + id));
+  await remove(ref(db, 'groups/' + currentGroup + '/events/' + id));
   if (selectedDay) openDayModal(selectedDay);
 }
 function eventsOn(dateStr) {
   const result = [];
-  Object.values(groupData.events).forEach(e => { if (e.date === dateStr) result.push(e); });
+  Object.values(currentGroupData.events).forEach(e => { if (e.date === dateStr) result.push(e); });
   result.sort((a,b) => a.time.localeCompare(b.time));
   return result;
 }
 
 function openMessagesModal() {
-  const locked = groupData.meta && groupData.meta.chatLocked;
+  const locked = currentGroupData.meta && currentGroupData.meta.chatLocked;
   const note = document.getElementById('chatLockedNote');
   const inputRow = document.getElementById('chatInputRow');
-  if (locked && !isHost()) {
-    note.classList.remove('hidden');
-    inputRow.classList.add('hidden');
-  } else if (locked && isHost()) {
-    note.classList.remove('hidden');
-    inputRow.classList.remove('hidden');
-  } else {
-    note.classList.add('hidden');
-    inputRow.classList.remove('hidden');
-  }
+  if (locked && !isHost()) { note.classList.remove('hidden'); inputRow.classList.add('hidden'); }
+  else if (locked && isHost()) { note.classList.remove('hidden'); inputRow.classList.remove('hidden'); }
+  else { note.classList.add('hidden'); inputRow.classList.remove('hidden'); }
   renderMessages();
   document.getElementById('messagesModal').classList.remove('hidden');
 }
 function renderMessages() {
   const list = document.getElementById('messagesList');
-  const msgs = Object.values(groupData.messages || {}).sort((a,b) => a.createdAt - b.createdAt);
-  if (!msgs.length) {
-    list.innerHTML = '<div class="chat-empty">لا توجد رسائل بعد. ابدأ المحادثة!</div>';
-    return;
-  }
+  const msgs = Object.values(currentGroupData.messages || {}).sort((a,b) => a.createdAt - b.createdAt);
+  if (!msgs.length) { list.innerHTML = '<div class="chat-empty">لا توجد رسائل بعد.</div>'; return; }
   list.innerHTML = msgs.map(m => {
-    const isMe = m.by === currentUser.name;
-    const u = groupData.users[m.by];
+    const isMe = m.by === currentUser.uid;
+    const u = currentGroupData.users[m.by];
     const color = u ? u.color : '#3b82f6';
     const d = new Date(m.createdAt);
     const time = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
     const bubbleClass = isMe ? 'me' : 'other';
-    const senderHtml = isMe ? '' : '<div class="sender" style="color:'+color+'">'+m.by+'</div>';
-    return '<div class="chat-bubble '+bubbleClass+'">'+
-      senderHtml +
-      '<div>'+escapeHtml(m.text)+'</div>'+
-      '<div class="time">'+time+'</div>'+
-      '</div>';
+    const senderHtml = isMe ? '' : '<div class="sender" style="color:'+color+'">'+(m.byName||'')+'</div>';
+    return '<div class="chat-bubble '+bubbleClass+'">'+senderHtml+
+      '<div>'+escapeHtml(m.text)+'</div><div class="time">'+time+'</div></div>';
   }).join('');
   list.scrollTop = list.scrollHeight;
 }
-function escapeHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
+function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 async function sendMessage() {
-  const locked = groupData.meta && groupData.meta.chatLocked;
+  const locked = currentGroupData.meta && currentGroupData.meta.chatLocked;
   if (locked && !isHost()) { alert('المحادثات مقفلة'); return; }
   const input = document.getElementById('msgInput');
   const text = input.value.trim();
   if (!text) return;
   const id = Date.now() + '-' + Math.random().toString(36).slice(2,7);
-  await set(ref(db, 'groups/' + currentUser.group + '/messages/' + id), {
-    by: currentUser.name, text, createdAt: Date.now()
+  await set(ref(db, 'groups/' + currentGroup + '/messages/' + id), {
+    by: currentUser.uid, byName: userProfile.name, text, createdAt: Date.now()
   });
   input.value = '';
   renderMessages();
@@ -887,7 +1028,7 @@ function shiftPeriod(delta) {
   renderCalendar();
 }
 function render() {
-  if (!currentUser) return;
+  if (!currentUser || !currentGroup) return;
   document.getElementById('hostBadge').classList.toggle('hidden', !isHost());
   renderMembers();
   renderCalendar();
@@ -899,25 +1040,26 @@ function render() {
 }
 function renderMembers() {
   const list = document.getElementById('membersList');
-  const members = Object.keys(groupData.members || {});
+  const members = Object.keys(currentGroupData.members || {});
   if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">لا يوجد أعضاء</p>'; return; }
   let html = '';
-  members.forEach(name => {
-    const u = groupData.users[name];
+  members.forEach(uid => {
+    const u = currentGroupData.users[uid];
     if (!u) return;
-    const isMe = name === currentUser.name;
-    const isTheHost = groupData.meta && groupData.meta.host === name;
+    const isMe = uid === currentUser.uid;
+    const isTheHost = currentGroupData.meta && currentGroupData.meta.host === uid;
     const avatar = u.image
       ? '<div class="avatar" style="background:'+u.color+'"><img src="'+u.image+'" alt=""></div>'
-      : '<div class="avatar" style="background:'+u.color+'">'+name.charAt(0)+'</div>';
+      : '<div class="avatar" style="background:'+u.color+'">'+(u.name||'؟').charAt(0)+'</div>';
     html += '<div class="member">'+avatar+
-      '<div class="info"><div class="name">'+name+(isMe?' (أنت)':'')+(isTheHost?' <span class="host-badge">HOST</span>':'')+'</div>'+
+      '<div class="info"><div class="name">'+(u.name||'')+(isMe?' (أنت)':'')+(isTheHost?' <span class="host-badge">HOST</span>':'')+'</div>'+
       '<div class="email">'+(u.email||u.phone||'')+'</div></div>'+
       '<div class="color-dot" style="background:'+u.color+'"></div></div>';
   });
   list.innerHTML = html;
 }
 function renderCalendar() {
+  if (!currentGroup) { document.getElementById('calArea').innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px">اختر قروباً من القائمة الجانبية</p>'; return; }
   if (currentView === 'month') renderMonth();
   else if (currentView === 'week') renderWeek();
   else renderDay();
@@ -943,9 +1085,7 @@ function renderMonth() {
     const isToday = ds === todayStr;
     html += '<div class="day-cell '+(isToday?'today':'')+'" onclick="window._openDay(\''+ds+'\')">';
     html += '<div class="num">'+d+'</div>';
-    evs.slice(0,3).forEach(e => {
-      html += '<div class="ev" style="background:'+e.color+'" title="'+e.title+'">'+e.time+' '+e.title+'</div>';
-    });
+    evs.slice(0,3).forEach(e => { html += '<div class="ev" style="background:'+e.color+'" title="'+e.title+'">'+e.time+' '+e.title+'</div>'; });
     if (evs.length > 3) html += '<div style="font-size:10px;color:var(--muted);margin-top:2px">+'+(evs.length-3)+' أخرى</div>';
     html += '</div>';
   }
@@ -955,7 +1095,7 @@ function renderMonth() {
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
   if (!monthHasEvents) {
-    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد في هذا الشهر</div>';
+    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد</div>';
   } else {
     const all = [];
     for (let d = 1; d <= daysInMonth; d++) {
@@ -968,9 +1108,7 @@ function renderMonth() {
   }
 }
 function sideEvent(e, dateLabel) {
-  return '<div class="side-event" style="border-right-color:'+e.color+'">'+
-    '<div class="t">'+e.title+'</div>'+
-    '<div class="m">'+dateLabel+' • '+e.time+(e.place?' • 📍 '+e.place:'')+'</div></div>';
+  return '<div class="side-event" style="border-right-color:'+e.color+'"><div class="t">'+e.title+'</div><div class="m">'+dateLabel+' • '+e.time+(e.place?' • 📍 '+e.place:'')+'</div></div>';
 }
 
 function renderWeek() {
@@ -978,8 +1116,7 @@ function renderWeek() {
   start.setDate(start.getDate() - start.getDay());
   const end = new Date(start);
   end.setDate(start.getDate() + 6);
-  document.getElementById('calTitle').textContent =
-    start.getDate()+' '+arabicMonths[start.getMonth()]+' - '+end.getDate()+' '+arabicMonths[end.getMonth()]+' '+end.getFullYear();
+  document.getElementById('calTitle').textContent = start.getDate()+' '+arabicMonths[start.getMonth()]+' - '+end.getDate()+' '+arabicMonths[end.getMonth()]+' '+end.getFullYear();
   const todayStr = fmt(new Date());
   let html = '<div class="week-grid">';
   let weekHasEvents = false;
@@ -997,7 +1134,7 @@ function renderWeek() {
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
   if (!weekHasEvents) {
-    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الأسبوع</h4><div class="side-empty">لا توجد مواعيد في هذا الأسبوع</div>';
+    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الأسبوع</h4><div class="side-empty">لا توجد مواعيد</div>';
   } else {
     const all = [];
     for (let i = 0; i < 7; i++) {
@@ -1023,8 +1160,7 @@ function goToDay(ds) {
 function renderDay() {
   const ds = fmt(currentDate);
   const d = new Date(currentDate);
-  document.getElementById('calTitle').textContent =
-    arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('calTitle').textContent = arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
   const evs = eventsOn(ds);
   const now = new Date();
   const isToday = ds === fmt(now);
@@ -1037,7 +1173,7 @@ function renderDay() {
       const evHour = parseInt(e.time.split(':')[0]);
       if (evHour === h) {
         html += '<div class="ev" style="background:'+e.color+'"><strong>'+e.title+'</strong>'+
-          '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+e.by+'</div></div>';
+          '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+(e.byName||'')+'</div></div>';
       }
     });
     if (isToday && Math.floor(nowHour) === h) {
@@ -1049,7 +1185,7 @@ function renderDay() {
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
   if (evs.length === 0) {
-    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد اليوم</h4><div class="side-empty">لا توجد مواعيد في هذا اليوم</div>';
+    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد اليوم</h4><div class="side-empty">لا توجد مواعيد</div>';
   } else {
     let side = '<h4>📌 مواعيد اليوم ('+evs.length+')</h4>';
     evs.forEach(e => { side += sideEvent(e, ''); });
@@ -1060,19 +1196,18 @@ function renderDay() {
 function openDayModal(dateStr) {
   selectedDay = dateStr;
   const d = new Date(dateStr+'T00:00:00');
-  document.getElementById('dayModalTitle').textContent =
-    arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('dayModalTitle').textContent = arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
   const evs = eventsOn(dateStr);
   const list = document.getElementById('dayModalList');
   if (!evs.length) {
-    list.innerHTML = '<p style="color:var(--muted)">لا توجد مواعيد في هذا اليوم</p>';
+    list.innerHTML = '<p style="color:var(--muted)">لا توجد مواعيد</p>';
   } else {
     let html = '';
     evs.forEach(e => {
-      const canDelete = e.by === currentUser.name;
+      const canDelete = e.by === currentUser.uid;
       html += '<div class="event-item" style="border-right-color:'+e.color+'">'+
         '<strong>'+e.title+'</strong>'+
-        '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+e.by+'</div>'+
+        '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+(e.byName||'')+'</div>'+
         (e.desc ? '<div class="desc">📝 '+e.desc+'</div>' : '')+
         (canDelete ? '<button type="button" class="del" onclick="window._delEvent(\''+e.id+'\')">حذف</button>' : '')+
         '</div>';
@@ -1082,14 +1217,17 @@ function openDayModal(dateStr) {
   document.getElementById('dayModal').classList.remove('hidden');
 }
 
+// ربط الدوال
 window._openDay = openDayModal;
 window._goDay = goToDay;
 window._delEvent = deleteEvent;
 window._pickSub = pickSub;
+window._switchGroup = switchGroup;
 window.openDataModal = openDataModal;
 window.openSettingsModal = openSettingsModal;
 window.openMessagesModal = openMessagesModal;
 window.openCustomTypeModal = openCustomTypeModal;
+window.openJoinGroupModal = openJoinGroupModal;
 window.closeModal = closeModal;
 window.logout = logout;
 window.setView = setView;
@@ -1109,13 +1247,16 @@ window.banMember = banMember;
 window.toggleChatLock = toggleChatLock;
 window.deleteGroup = deleteGroup;
 window.addCustomType = addCustomType;
+window.showAuthScreen = showAuthScreen;
+window.backToLanding = backToLanding;
+window.toggleAuthMode = toggleAuthMode;
+window.authSubmit = authSubmit;
+window.joinGroup = joinGroup;
+window.leaveGroup = leaveGroup;
 
+// التهيئة
 window.addEventListener('load', () => {
-  document.getElementById('typeSelect').addEventListener('change', updateGroupRow);
-  document.getElementById('loginBtn').addEventListener('click', login);
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
-  updateGroupRow();
-
   try {
     const savedTheme = localStorage.getItem('family_schedule_theme');
     applyTheme(savedTheme || 'dark');
@@ -1124,22 +1265,9 @@ window.addEventListener('load', () => {
   const params = new URLSearchParams(location.search);
   const groupFromUrl = params.get('group');
   if (groupFromUrl) {
-    document.getElementById('groupInput').value = groupFromUrl;
-    document.getElementById('typeSelect').value = 'عائلة';
-    updateGroupRow();
+    // تعبئة اسم القروب في شاشة الانضمام
+    document.getElementById('joinGroupName').value = groupFromUrl;
   }
-
-  try {
-    const saved = localStorage.getItem('family_schedule_user');
-    if (saved) {
-      const { name, group } = JSON.parse(saved);
-      const userRef = ref(db, 'groups/' + group + '/users/' + name);
-      get(userRef).then(snap => {
-        if (snap.exists()) { currentUser = snap.val(); enterApp(); }
-        else localStorage.removeItem('family_schedule_user');
-      }).catch(() => localStorage.removeItem('family_schedule_user'));
-    }
-  } catch(e) {}
 });
 </script>
 </body>
