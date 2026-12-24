@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jadwil</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -17,7 +17,7 @@ body.light{
   --bg:#f1f5f9; --card:#ffffff; --input:#f8fafc; --border:#cbd5e1;
   --text:#0f172a; --muted:#64748b; --accent:#2563eb; --accent2:#1d4ed8;
 }
-*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+*{box-sizing:border-box;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
 body{margin:0;background:var(--bg);color:var(--text);padding:16px;transition:.2s;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
 h1,h2,h3{margin:0 0 12px}
 .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
@@ -31,15 +31,30 @@ button.danger{background:var(--danger)}
 .hidden{display:none!important}
 .badge{background:var(--border);padding:4px 10px;border-radius:20px;font-size:12px}
 .host-badge{background:#f59e0b;color:#000;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:bold;margin-right:4px}
-.landing{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px}
-.landing h1{font-size:42px;margin:0}
-.landing p{color:var(--muted);max-width:500px;line-height:1.7}
-.landing .login-btn{padding:16px 48px;font-size:18px;border-radius:50px;width:auto}
-.about-section{margin-top:40px;max-width:600px;text-align:right;background:var(--card);padding:20px;border-radius:14px;border:1px solid var(--border)}
-.about-section h3{margin-top:0;color:var(--accent)}
-.about-section p{margin:8px 0;color:var(--text)}
-.about-section a{color:var(--accent);text-decoration:none}
-.about-section .bold-note{font-weight:bold;color:var(--accent)}
+.landing-wrapper{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0f172a 100%);border-radius:24px;margin:-16px;position:relative;overflow:hidden}
+.landing-wrapper::before{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(59,130,246,0.15) 0%,transparent 70%);pointer-events:none}
+.landing-wrapper::after{content:'';position:absolute;bottom:-50%;left:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(168,85,247,0.1) 0%,transparent 70%);pointer-events:none}
+.landing-content{position:relative;z-index:1;max-width:800px;width:100%}
+.landing-logo{font-size:64px;margin-bottom:8px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.landing-title{font-size:48px;font-weight:900;margin:0 0 12px;background:linear-gradient(135deg,#3b82f6,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.landing-subtitle{font-size:18px;color:var(--muted);margin:0 0 32px;line-height:1.7}
+.landing-cta{padding:18px 56px;font-size:18px;font-weight:700;border-radius:50px;background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;color:#fff;cursor:pointer;transition:all .3s;box-shadow:0 8px 24px rgba(59,130,246,0.4);width:auto;margin-bottom:48px}
+.landing-cta:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 32px rgba(59,130,246,0.6)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:48px;width:100%}
+.feature-card{background:rgba(30,41,59,0.7);backdrop-filter:blur(10px);border:1px solid rgba(59,130,246,0.2);padding:24px 16px;border-radius:16px;text-align:center;transition:all .3s}
+.feature-card:hover{transform:translateY(-5px);border-color:rgba(59,130,246,0.5);box-shadow:0 8px 24px rgba(59,130,246,0.2)}
+.feature-card .feature-icon{font-size:36px;margin-bottom:12px}
+.feature-card h3{font-size:16px;margin:0 0 8px;color:var(--text)}
+.feature-card p{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.about-card{background:rgba(30,41,59,0.7);backdrop-filter:blur(10px);border:1px solid rgba(59,130,246,0.2);padding:28px;border-radius:20px;text-align:right;width:100%;max-width:600px;margin:0 auto}
+.about-card h3{color:var(--accent);font-size:20px;margin:0 0 16px;display:flex;align-items:center;gap:8px}
+.about-card .about-item{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:15px}
+.about-card .about-item .about-icon{font-size:20px;flex-shrink:0}
+.about-card .about-item a{color:var(--accent);text-decoration:none;transition:.2s}
+.about-card .about-item a:hover{text-decoration:underline}
+.about-card .bold-note{font-weight:700;color:var(--accent);background:rgba(59,130,246,0.1);padding:12px 16px;border-radius:10px;border-right:3px solid var(--accent);margin-top:12px}
+.landing-footer{margin-top:32px;color:var(--muted);font-size:12px;text-align:center}
 .layout{display:grid;grid-template-columns:280px 1fr;gap:16px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}}
 .member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--input);margin-bottom:8px}
@@ -137,185 +152,11 @@ button.danger{background:var(--danger)}
 .group-item:hover{border-color:var(--accent)}
 .group-item.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .group-item .gname{flex:1;font-size:13px;font-weight:bold}
-.group-item .gtype{font-size:10px;opacity:.7}
 .group-item .gicon{font-size:16px}
-  /* ============ Landing Page ============ */
-.landing-wrapper {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 40px 20px;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
-  border-radius: 24px;
-  margin: -16px;
-  position: relative;
-  overflow: hidden;
-}
-.landing-wrapper::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  right: -50%;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
-  pointer-events: none;
-}
-.landing-wrapper::after {
-  content: '';
-  position: absolute;
-  bottom: -50%;
-  left: -50%;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle, rgba(168,85,247,0.1) 0%, transparent 70%);
-  pointer-events: none;
-}
-.landing-content {
-  position: relative;
-  z-index: 1;
-  max-width: 800px;
-  width: 100%;
-}
-.landing-logo {
-  font-size: 64px;
-  margin-bottom: 8px;
-  animation: float 3s ease-in-out infinite;
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-.landing-title {
-  font-size: 48px;
-  font-weight: 900;
-  margin: 0 0 12px;
-  background: linear-gradient(135deg, #3b82f6, #a855f7);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.landing-subtitle {
-  font-size: 18px;
-  color: var(--muted);
-  margin: 0 0 32px;
-  line-height: 1.7;
-}
-.landing-cta {
-  padding: 18px 56px;
-  font-size: 18px;
-  font-weight: 700;
-  border-radius: 50px;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  transition: all .3s;
-  box-shadow: 0 8px 24px rgba(59,130,246,0.4);
-  width: auto;
-  margin-bottom: 48px;
-}
-.landing-cta:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 12px 32px rgba(59,130,246,0.6);
-}
-.features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  margin-bottom: 48px;
-  width: 100%;
-}
-.feature-card {
-  background: rgba(30,41,59,0.7);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(59,130,246,0.2);
-  padding: 24px 16px;
-  border-radius: 16px;
-  text-align: center;
-  transition: all .3s;
-}
-.feature-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(59,130,246,0.5);
-  box-shadow: 0 8px 24px rgba(59,130,246,0.2);
-}
-.feature-card .feature-icon {
-  font-size: 36px;
-  margin-bottom: 12px;
-}
-.feature-card h3 {
-  font-size: 16px;
-  margin: 0 0 8px;
-  color: var(--text);
-}
-.feature-card p {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0;
-  line-height: 1.5;
-}
-.about-card {
-  background: rgba(30,41,59,0.7);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(59,130,246,0.2);
-  padding: 28px;
-  border-radius: 20px;
-  text-align: right;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-}
-.about-card h3 {
-  color: var(--accent);
-  font-size: 20px;
-  margin: 0 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.about-card .about-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  font-size: 15px;
-}
-.about-card .about-item .about-icon {
-  font-size: 20px;
-  flex-shrink: 0;
-}
-.about-card .about-item a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: .2s;
-}
-.about-card .about-item a:hover {
-  text-decoration: underline;
-}
-.about-card .bold-note {
-  font-weight: 700;
-  color: var(--accent);
-  background: rgba(59,130,246,0.1);
-  padding: 12px 16px;
-  border-radius: 10px;
-  border-right: 3px solid var(--accent);
-  margin-top: 12px;
-}
-.landing-footer {
-  margin-top: 32px;
-  color: var(--muted);
-  font-size: 12px;
-  text-align: center;
-}
 </style>
 </head>
 <body>
 
-<!-- ============ الصفحة الرئيسية (Landing) ============ -->
 <!-- ============ الصفحة الرئيسية (Landing) ============ -->
 <div id="landingPage">
   <div class="landing-wrapper">
@@ -392,7 +233,7 @@ button.danger{background:var(--danger)}
       <input id="authPassword" type="password" placeholder="كلمة المرور">
     </div>
     <div class="row" style="margin-top:10px">
-      <input id="authName" type="text" placeholder="اسمك (لإنشاء حساب جديد فقط)">
+      <input id="authName" type="text" placeholder="اسمك (مطلوب عند إنشاء حساب جديد)">
     </div>
     <div class="row" style="margin-top:12px">
       <button type="button" id="authSubmitBtn" onclick="authSubmit()">دخول</button>
@@ -403,7 +244,7 @@ button.danger{background:var(--danger)}
     <div class="row" style="margin-top:10px">
       <button type="button" class="secondary" onclick="backToLanding()">رجوع</button>
     </div>
-    <p style="font-size:11px;color:var(--muted);margin-top:10px" id="authError"></p>
+    <p style="font-size:11px;color:var(--danger);margin-top:10px" id="authError"></p>
   </div>
 </div>
 
@@ -424,7 +265,6 @@ button.danger{background:var(--danger)}
 </div>
 
 <div class="layout">
-<!-- الشريط الجانبي: القروبات + الأعضاء -->
 <div class="card">
 <h3>👥 أعضاء القروب</h3>
 <div id="membersList"><div class="loading">جاري التحميل...</div></div>
@@ -671,11 +511,11 @@ const SUB_TYPES = {
   'ترفيه': ['سينما', 'مطعم', 'ألعاب', 'قهوة', 'حديقة']
 };
 
-let currentUser = null; // Firebase Auth user
+let currentUser = null;
 let userProfile = { name: '', email: '', color: '', phone: '', image: '' };
 let currentGroup = null;
 let currentGroupData = { members: {}, users: {}, events: {}, messages: {}, meta: {} };
-let userGroups = {}; // { groupName: true }
+let userGroups = {};
 let currentDate = new Date();
 let currentView = 'month';
 let selectedDay = null;
@@ -683,7 +523,7 @@ let tempImage = '';
 let unsubGroup = null;
 let unsubUser = null;
 let currentTheme = 'dark';
-let authMode = 'login'; // 'login' or 'signup'
+let authMode = 'login';
 
 function randomColor() { return PALETTE[Math.floor(Math.random()*PALETTE.length)]; }
 function fmt(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -691,7 +531,6 @@ function showToast(msg) { const t=document.getElementById('toast'); t.textConten
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function isHost() { return currentGroupData.meta && currentGroupData.meta.host === currentUser.uid; }
 
-// ============ التنقل بين الصفحات ============
 function showAuthScreen() {
   document.getElementById('landingPage').classList.add('hidden');
   document.getElementById('authScreen').classList.remove('hidden');
@@ -705,11 +544,9 @@ function toggleAuthMode() {
   document.getElementById('authTitle').textContent = authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
   document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? 'دخول' : 'إنشاء حساب';
   document.getElementById('authToggleBtn').textContent = authMode === 'login' ? 'إنشاء حساب جديد' : 'لدي حساب بالفعل';
-  document.getElementById('authName').classList.toggle('hidden', authMode === 'login');
   document.getElementById('authError').textContent = '';
 }
 
-// ============ المصادقة ============
 async function authSubmit() {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value.trim();
@@ -718,42 +555,33 @@ async function authSubmit() {
   errEl.textContent = '';
 
   if (!email || !password) { errEl.textContent = 'الإيميل وكلمة المرور إجباريان'; return; }
-  if (authMode === 'signup' && !name) { errEl.textContent = 'اكتب اسمك'; return; }
 
   try {
     if (authMode === 'signup') {
-const cred = await signInWithEmailAndPassword(auth, email, password);
-// تحقق إذا users/{uid} موجود
-const userSnap = await get(ref(db, 'users/' + cred.user.uid));
-if (!userSnap.exists()) {
-  await set(ref(db, 'users/' + cred.user.uid), {
-    name: name || email,  // استخدم الاسم المدخل، أو الإيميل كاحتياطي
-    email: email,
-    color: randomColor(),
-    phone: '',
-    image: '',
-    groups: {}
-  });
-} else {
-  // إذا موجود، حدّث الاسم إذا المستخدم كتبه
-  const existing = userSnap.val();
-  if (!existing.name || existing.name === email) {
-    if (name) {
-      await set(ref(db, 'users/' + cred.user.uid + '/name'), name);
+      if (!name) { errEl.textContent = 'اكتب اسمك'; return; }
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await set(ref(db, 'users/' + cred.user.uid), {
+        name: name,
+        email: email,
+        color: randomColor(),
+        phone: '',
+        image: '',
+        groups: {}
+      });
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
     }
+  } catch (e) {
+    errEl.textContent = e.message;
   }
 }
 
-async function logout() {
-  if (currentGroup) {
-    await leaveGroup(currentGroup);
-  }
+function logout() {
   if (unsubGroup) { unsubGroup(); unsubGroup = null; }
   if (unsubUser) { unsubUser(); unsubUser = null; }
   signOut(auth);
 }
 
-// ============ حالة المصادقة ============
 onAuthStateChanged(auth, (user) => {
   if (user) {
     currentUser = user;
@@ -780,21 +608,28 @@ function loadUserProfile() {
     if (snap.exists()) {
       userProfile = snap.val();
       userGroups = userProfile.groups || {};
-      document.getElementById('userName').textContent = userProfile.name || 'مستخدم';
+      // عرض الاسم (وليس الإيميل)
+      const displayName = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : 'مستخدم';
+      document.getElementById('userName').textContent = displayName;
       renderGroupsList();
-      // إذا ما فيه قروب محدد، اختر أول قروب
       if (!currentGroup) {
         const groups = Object.keys(userGroups);
         if (groups.length) switchGroup(groups[0]);
       }
     } else {
       // إنشاء ملف إذا ما موجود
-      set(userRef, { name: currentUser.email, email: currentUser.email, color: randomColor(), phone: '', image: '', groups: {} });
+      set(userRef, {
+        name: 'مستخدم',
+        email: currentUser.email,
+        color: randomColor(),
+        phone: '',
+        image: '',
+        groups: {}
+      });
     }
   });
 }
 
-// ============ القروبات ============
 function renderGroupsList() {
   const list = document.getElementById('groupsList');
   const groups = Object.keys(userGroups);
@@ -828,7 +663,6 @@ function switchGroup(groupName) {
       meta: data.meta || {}
     };
     if (!currentGroupData.members[currentUser.uid]) {
-      // المستخدم مو عضو في هذا القروب (يمكن انطرد)
       showToast('⚠️ لم تعد عضواً في هذا القروب');
       leaveGroup(groupName);
       return;
@@ -868,17 +702,15 @@ async function joinGroup() {
   const pass = document.getElementById('joinGroupPass').value.trim();
   if (!group) { alert('اكتب اسم القروب'); return; }
 
-  // التحقق من كلمة المرور
   const metaSnap = await get(ref(db, 'groups/' + group + '/meta'));
   const meta = metaSnap.exists() ? metaSnap.val() : {};
   if (meta.password && meta.password !== pass) { alert('كلمة المرور غير صحيحة'); return; }
   if (meta.banned && meta.banned[currentUser.uid]) { alert('أنت ممنوع من الدخول'); return; }
 
-  // إضافة المستخدم للقروب
   const updates = {};
   updates['groups/' + group + '/members/' + currentUser.uid] = true;
   updates['groups/' + group + '/users/' + currentUser.uid] = {
-    name: userProfile.name,
+    name: userProfile.name || 'مستخدم',
     color: userProfile.color || randomColor(),
     phone: userProfile.phone || '',
     email: userProfile.email || '',
@@ -887,7 +719,6 @@ async function joinGroup() {
   updates['users/' + currentUser.uid + '/groups/' + group] = true;
   await set(ref(db), updates);
 
-  // تعيين الهوست إذا ما فيه هوست
   const metaSnap2 = await get(ref(db, 'groups/' + group + '/meta'));
   const meta2 = metaSnap2.exists() ? metaSnap2.val() : {};
   if (!meta2.host) {
@@ -899,8 +730,6 @@ async function joinGroup() {
   showToast('✅ انضممت للقروب: ' + group);
 }
 
-// ============ باقي الوظائف (نفس الكود السابق) ============
-function updateGroupRow() {}
 function applyTheme(theme) {
   currentTheme = theme;
   if (theme === 'light') document.body.classList.add('light');
@@ -1061,7 +890,6 @@ async function deleteGroup() {
   if (!confirm('⚠️ حذف القروب نهائياً؟ لا يمكن التراجع!')) return;
   if (!confirm('تأكيد أخير: سيتم حذف كل الأعضاء والمواعيد والرسائل.')) return;
   await remove(ref(db, 'groups/' + currentGroup));
-  // إزالة القروب من ملفات الأعضاء
   Object.keys(currentGroupData.members || {}).forEach(uid => {
     remove(ref(db, 'users/' + uid + '/groups/' + currentGroup));
   });
@@ -1180,7 +1008,7 @@ async function addEvent() {
     id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
     title, type, date, time, place, desc,
     by: currentUser.uid,
-    byName: userProfile.name,
+    byName: userProfile.name || 'مستخدم',
     color: userProfile.color || '#3b82f6',
     createdAt: Date.now()
   };
@@ -1236,7 +1064,7 @@ async function sendMessage() {
   if (!text) return;
   const id = Date.now() + '-' + Math.random().toString(36).slice(2,7);
   await set(ref(db, 'groups/' + currentGroup + '/messages/' + id), {
-    by: currentUser.uid, byName: userProfile.name, text, createdAt: Date.now()
+    by: currentUser.uid, byName: userProfile.name || 'مستخدم', text, createdAt: Date.now()
   });
   input.value = '';
   renderMessages();
@@ -1445,7 +1273,6 @@ function openDayModal(dateStr) {
   document.getElementById('dayModal').classList.remove('hidden');
 }
 
-// ربط الدوال
 window._openDay = openDayModal;
 window._goDay = goToDay;
 window._delEvent = deleteEvent;
@@ -1482,7 +1309,6 @@ window.authSubmit = authSubmit;
 window.joinGroup = joinGroup;
 window.leaveGroup = leaveGroup;
 
-// التهيئة
 window.addEventListener('load', () => {
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
   try {
@@ -1493,7 +1319,6 @@ window.addEventListener('load', () => {
   const params = new URLSearchParams(location.search);
   const groupFromUrl = params.get('group');
   if (groupFromUrl) {
-    // تعبئة اسم القروب في شاشة الانضمام
     document.getElementById('joinGroupName').value = groupFromUrl;
   }
 });
