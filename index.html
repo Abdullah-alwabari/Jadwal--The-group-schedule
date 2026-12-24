@@ -722,21 +722,25 @@ async function authSubmit() {
 
   try {
     if (authMode === 'signup') {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      // إنشاء ملف المستخدم في قاعدة البيانات
-      await set(ref(db, 'users/' + cred.user.uid), {
-        name: name,
-        email: email,
-        color: randomColor(),
-        phone: '',
-        image: '',
-        groups: {}
-      });
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
+const cred = await signInWithEmailAndPassword(auth, email, password);
+// تحقق إذا users/{uid} موجود
+const userSnap = await get(ref(db, 'users/' + cred.user.uid));
+if (!userSnap.exists()) {
+  await set(ref(db, 'users/' + cred.user.uid), {
+    name: name || email,  // استخدم الاسم المدخل، أو الإيميل كاحتياطي
+    email: email,
+    color: randomColor(),
+    phone: '',
+    image: '',
+    groups: {}
+  });
+} else {
+  // إذا موجود، حدّث الاسم إذا المستخدم كتبه
+  const existing = userSnap.val();
+  if (!existing.name || existing.name === email) {
+    if (name) {
+      await set(ref(db, 'users/' + cred.user.uid + '/name'), name);
     }
-  } catch (e) {
-    errEl.textContent = e.message;
   }
 }
 
@@ -776,7 +780,7 @@ function loadUserProfile() {
     if (snap.exists()) {
       userProfile = snap.val();
       userGroups = userProfile.groups || {};
-      document.getElementById('userName').textContent = userProfile.name || currentUser.email;
+      document.getElementById('userName').textContent = userProfile.name || 'مستخدم';
       renderGroupsList();
       // إذا ما فيه قروب محدد، اختر أول قروب
       if (!currentGroup) {
