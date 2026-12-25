@@ -527,7 +527,7 @@ body.ltr .landing-title{font-family:'Cairo','Segoe UI',sans-serif}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, onValue, set, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, onValue, set, get, remove, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDy93u6KSYngs_V3BNtDu8t1C2gHmh_SfM",
@@ -1020,7 +1020,7 @@ function leaveGroup(groupName) {
   updates['users/' + currentUser.uid + '/groups/' + groupName] = null;
   updates['groups/' + groupName + '/members/' + currentUser.uid] = null;
   updates['groups/' + groupName + '/users/' + currentUser.uid] = null;
-  set(ref(db), updates).then(() => {
+  update(ref(db), updates).then(() => {
     if (currentGroup === groupName) {
       currentGroup = null;
       const groups = Object.keys(userGroups);
@@ -1057,7 +1057,7 @@ async function createGroup() {
     image: userProfile.image || ''
   };
   updates['users/' + currentUser.uid + '/groups/' + group] = true;
-  await set(ref(db), updates);
+ await update(ref(db), updates);
 
   closeModal('createGroupModal');
   switchGroup(group);
