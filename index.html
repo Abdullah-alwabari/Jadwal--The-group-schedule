@@ -160,48 +160,54 @@ button.danger{background:var(--danger)}
 .empty-state .actions button{width:auto;padding:12px 24px;border-radius:10px}
 .google-btn{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #dadce0}
 .google-btn:hover{background:#f8f9fa}
+.lang-toggle{position:fixed;top:16px;left:16px;width:auto;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);z-index:50;font-size:14px}
+.lang-toggle:hover{background:rgba(255,255,255,0.2)}
+body.ltr{direction:ltr}
+body.ltr .landing-title{font-family:'Cairo','Segoe UI',sans-serif}
 </style>
 </head>
 <body>
+
+<button type="button" class="lang-toggle" id="langToggle" onclick="toggleLang()">🌐 EN</button>
 
 <div id="landingPage">
   <div class="landing-wrapper">
     <div class="landing-content">
       <div class="landing-logo">📅</div>
       <h1 class="landing-title">Jadwil</h1>
-      <p class="landing-subtitle">
+      <p class="landing-subtitle" data-i18n="subtitle">
         أداة خفيفة لجدولة مواعيد العائلة والأصدقاء<br>
         تقويم مشترك • مزامنة فورية • دردشة جماعية
       </p>
-      <button type="button" class="landing-cta" onclick="showAuthScreen()">
+      <button type="button" class="landing-cta" onclick="showAuthScreen()" data-i18n="loginBtn">
         🚀 تسجيل الدخول
       </button>
 
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon">📅</div>
-          <h3>تقويم مشترك</h3>
-          <p>كل الأعضاء يشوفون نفس المواعيد</p>
+          <h3 data-i18n="feat1Title">تقويم مشترك</h3>
+          <p data-i18n="feat1Desc">كل الأعضاء يشوفون نفس المواعيد</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">⚡</div>
-          <h3>مزامنة فورية</h3>
-          <p>أي موعد يظهر عند الكل مباشرة</p>
+          <h3 data-i18n="feat2Title">مزامنة فورية</h3>
+          <p data-i18n="feat2Desc">أي موعد يظهر عند الكل مباشرة</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">💬</div>
-          <h3>دردشة جماعية</h3>
-          <p>تواصل مع أعضاء القروب</p>
+          <h3 data-i18n="feat3Title">دردشة جماعية</h3>
+          <p data-i18n="feat3Desc">تواصل مع أعضاء القروب</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">👑</div>
-          <h3>تحكم الهوست</h3>
-          <p>إدارة الأعضاء والمحادثات</p>
+          <h3 data-i18n="feat4Title">تحكم الهوست</h3>
+          <p data-i18n="feat4Desc">إدارة الأعضاء والمحادثات</p>
         </div>
       </div>
 
       <div class="about-card">
-        <h3>📌 About Us</h3>
+        <h3 data-i18n="aboutTitle">📌 About Us</h3>
         <div class="about-item">
           <span class="about-icon">📞</span>
           <strong>056 335 4145</strong>
@@ -216,12 +222,12 @@ button.danger{background:var(--danger)}
             github.com/Abdullah-alwabari
           </a>
         </div>
-        <div class="bold-note">
+        <div class="bold-note" data-i18n="aboutNote">
           ⚠️ هذا الموقع تمت برمجته عن طريق الذكاء الاصطناعي
         </div>
       </div>
 
-      <div class="landing-footer">
+      <div class="landing-footer" data-i18n="footer">
         © 2026 Jadwil — جميع الحقوق محفوظة
       </div>
     </div>
@@ -230,30 +236,30 @@ button.danger{background:var(--danger)}
 
 <div id="authScreen" class="hidden">
   <div class="card" style="max-width:420px;margin:40px auto;">
-    <h2 id="authTitle">تسجيل الدخول</h2>
+    <h2 id="authTitle" data-i18n="authTitleLogin">تسجيل الدخول</h2>
     <div class="row">
-      <input id="authEmail" type="email" placeholder="الإيميل">
+      <input id="authEmail" type="email" placeholder="الإيميل" data-i18n-placeholder="emailPlaceholder">
     </div>
     <div class="row" style="margin-top:10px">
-      <input id="authPassword" type="password" placeholder="كلمة المرور">
+      <input id="authPassword" type="password" placeholder="كلمة المرور" data-i18n-placeholder="passwordPlaceholder">
     </div>
     <div class="row" style="margin-top:10px">
-      <input id="authName" type="text" placeholder="اسمك (مطلوب عند إنشاء حساب جديد)">
+      <input id="authName" type="text" placeholder="اسمك (مطلوب عند إنشاء حساب جديد)" data-i18n-placeholder="namePlaceholder">
     </div>
     <div class="row" style="margin-top:12px">
-      <button type="button" id="authSubmitBtn" onclick="authSubmit()">دخول</button>
+      <button type="button" id="authSubmitBtn" onclick="authSubmit()" data-i18n="loginSubmit">دخول</button>
     </div>
     <div class="row" style="margin-top:10px">
       <button type="button" class="secondary google-btn" onclick="signInWithGoogle()">
         <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-        تسجيل الدخول بجوجل
+        <span data-i18n="googleLogin">تسجيل الدخول بجوجل</span>
       </button>
     </div>
     <div class="row" style="margin-top:10px">
-      <button type="button" class="secondary" onclick="toggleAuthMode()" id="authToggleBtn">إنشاء حساب جديد</button>
+      <button type="button" class="secondary" onclick="toggleAuthMode()" id="authToggleBtn" data-i18n="signupToggle">إنشاء حساب جديد</button>
     </div>
     <div class="row" style="margin-top:10px">
-      <button type="button" class="secondary" onclick="backToLanding()">رجوع</button>
+      <button type="button" class="secondary" onclick="backToLanding()" data-i18n="back">رجوع</button>
     </div>
     <p style="font-size:11px;color:var(--danger);margin-top:10px" id="authError"></p>
   </div>
@@ -263,54 +269,54 @@ button.danger{background:var(--danger)}
 <div class="card">
 <div class="row" style="align-items:center">
 <div>
-<h2 style="margin:0">مرحباً، <span id="userName"></span> <span id="hostBadge" class="host-badge hidden">HOST</span></h2>
+<h2 style="margin:0"><span data-i18n="welcome">مرحباً،</span> <span id="userName"></span> <span id="hostBadge" class="host-badge hidden">HOST</span></h2>
 <span class="badge" id="userGroup"></span>
 <span class="badge" id="userType"></span>
 </div>
-<div style="max-width:130px"><button type="button" class="secondary" onclick="openSettingsModal()">⚙️ الإعدادات</button></div>
-<div style="max-width:130px"><button type="button" class="secondary" onclick="openDataModal()">البيانات</button></div>
-<div style="max-width:130px"><button type="button" class="secondary" onclick="openMessagesModal()">💬 الرسائل</button></div>
-<div style="max-width:130px"><button type="button" class="secondary" onclick="logout()">خروج</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="openSettingsModal()" data-i18n="settingsBtn">⚙️ الإعدادات</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="openDataModal()" data-i18n="dataBtn">البيانات</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="openMessagesModal()" data-i18n="messagesBtn">💬 الرسائل</button></div>
+<div style="max-width:130px"><button type="button" class="secondary" onclick="logout()" data-i18n="logoutBtn">خروج</button></div>
 </div>
 </div>
 
 <div id="emptyGroupsState" class="card empty-state hidden">
-  <h2>📭 ليس لديك قروبات بعد</h2>
-  <p>يمكنك إنشاء قروب جديد أو الانضمام إلى قروب موجود</p>
+  <h2 data-i18n="noGroupsTitle">📭 ليس لديك قروبات بعد</h2>
+  <p data-i18n="noGroupsDesc">يمكنك إنشاء قروب جديد أو الانضمام إلى قروب موجود</p>
   <div class="actions">
-    <button type="button" onclick="openCreateGroupModal()">➕ إنشاء قروب جديد</button>
-    <button type="button" class="secondary" onclick="openJoinGroupModal()">🔑 انضم لقروب</button>
+    <button type="button" onclick="openCreateGroupModal()" data-i18n="createGroupBtn">➕ إنشاء قروب جديد</button>
+    <button type="button" class="secondary" onclick="openJoinGroupModal()" data-i18n="joinGroupBtn">🔑 انضم لقروب</button>
   </div>
 </div>
 
 <div id="mainContent" class="layout hidden">
 <div class="card">
-<h3>👥 أعضاء القروب</h3>
-<div id="membersList"><div class="loading">جاري التحميل...</div></div>
+<h3 data-i18n="membersTitle">👥 أعضاء القروب</h3>
+<div id="membersList"><div class="loading" data-i18n="loading">جاري التحميل...</div></div>
 
 <div class="groups-sidebar">
-<h4>📁 قروباتي</h4>
+<h4 data-i18n="myGroupsTitle">📁 قروباتي</h4>
 <div id="groupsList"></div>
 <div class="row" style="margin-top:8px">
-<button type="button" class="secondary" onclick="openCreateGroupModal()">➕ إنشاء قروب</button>
-<button type="button" class="secondary" onclick="openJoinGroupModal()">🔑 انضم لقروب</button>
+<button type="button" class="secondary" onclick="openCreateGroupModal()" data-i18n="createGroupBtn">➕ إنشاء قروب</button>
+<button type="button" class="secondary" onclick="openJoinGroupModal()" data-i18n="joinGroupBtn">🔑 انضم لقروب</button>
 </div>
 </div>
 </div>
 
 <div class="card">
 <div class="view-switch">
-<button type="button" id="btnDay" onclick="setView('day')">يومي</button>
-<button type="button" id="btnWeek" onclick="setView('week')">أسبوعي</button>
-<button type="button" id="btnMonth" class="active" onclick="setView('month')">شهري</button>
+<button type="button" id="btnDay" onclick="setView('day')" data-i18n="dayView">يومي</button>
+<button type="button" id="btnWeek" onclick="setView('week')" data-i18n="weekView">أسبوعي</button>
+<button type="button" id="btnMonth" class="active" onclick="setView('month')" data-i18n="monthView">شهري</button>
 </div>
 
 <div class="type-buttons" id="typeButtons">
-<button type="button" class="type-btn" data-type="أعراس وعزائم" onclick="openEventModal('أعراس وعزائم')">🎉 أعراس وعزائم</button>
-<button type="button" class="type-btn" data-type="رياضات" onclick="showSubTypes('رياضات')">⚽ رياضات</button>
-<button type="button" class="type-btn" data-type="موعد عمل" onclick="openEventModal('موعد عمل')">💼 موعد عمل</button>
-<button type="button" class="type-btn" data-type="طلعات" onclick="showSubTypes('طلعات')">🏕️ طلعات</button>
-<button type="button" class="type-btn" data-type="ترفيه" onclick="showSubTypes('ترفيه')">🎮 ترفيه</button>
+<button type="button" class="type-btn" data-type="أعراس وعزائم" onclick="openEventModal('أعراس وعزائم')" data-i18n="typeWeddings">🎉 أعراس وعزائم</button>
+<button type="button" class="type-btn" data-type="رياضات" onclick="showSubTypes('رياضات')" data-i18n="typeSports">⚽ رياضات</button>
+<button type="button" class="type-btn" data-type="موعد عمل" onclick="openEventModal('موعد عمل')" data-i18n="typeWork">💼 موعد عمل</button>
+<button type="button" class="type-btn" data-type="طلعات" onclick="showSubTypes('طلعات')" data-i18n="typeOutings">🏕️ طلعات</button>
+<button type="button" class="type-btn" data-type="ترفيه" onclick="showSubTypes('ترفيه')" data-i18n="typeEntertainment">🎮 ترفيه</button>
 </div>
 
 <div id="subTypesPanel" class="sub-buttons hidden"></div>
@@ -325,7 +331,7 @@ button.danger{background:var(--danger)}
 <div class="side-panel" id="sidePanel"></div>
 </div>
 <div style="margin-top:12px;text-align:center">
-<button type="button" onclick="openEventModal('')">➕ إضافة موعد</button>
+<button type="button" onclick="openEventModal('')" data-i18n="addEventBtn">➕ إضافة موعد</button>
 </div>
 </div>
 </div>
@@ -334,23 +340,23 @@ button.danger{background:var(--danger)}
 <div class="modal-bg hidden" id="dataModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dataModal')">✕</button>
-<h3>📋 بياناتي</h3>
+<h3 data-i18n="myDataTitle">📋 بياناتي</h3>
 <div class="row">
-<input id="dataPhone" placeholder="رقم الجوال (اختياري)">
-<input id="dataEmail" placeholder="الإيميل (اختياري)">
+<input id="dataPhone" placeholder="رقم الجوال (اختياري)" data-i18n-placeholder="phonePlaceholder">
+<input id="dataEmail" placeholder="الإيميل (اختياري)" data-i18n-placeholder="emailOptional">
 </div>
 <div class="upload-box">
 <div class="upload-preview" id="imgPreview">؟</div>
-<label for="imgFile">📷 اختر صورة</label>
+<label for="imgFile" data-i18n="choosePhoto">📷 اختر صورة</label>
 <input type="file" id="imgFile" accept="image/*">
-<button type="button" class="remove-btn" onclick="removeImage()">حذف</button>
+<button type="button" class="remove-btn" onclick="removeImage()" data-i18n="delete">حذف</button>
 </div>
 <div class="row" style="margin-top:10px;align-items:center">
-<label style="flex:0 0 auto">لوني:</label>
+<label style="flex:0 0 auto" data-i18n="myColor">لوني:</label>
 <input id="dataColor" type="color" style="flex:0 0 80px;padding:2px;height:44px">
 </div>
 <div class="row" style="margin-top:12px">
-<button type="button" onclick="saveData()">حفظ</button>
+<button type="button" onclick="saveData()" data-i18n="save">حفظ</button>
 </div>
 </div>
 </div>
@@ -358,45 +364,44 @@ button.danger{background:var(--danger)}
 <div class="modal-bg hidden" id="settingsModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('settingsModal')">✕</button>
-<h3>⚙️ الإعدادات</h3>
+<h3 data-i18n="settingsTitle">⚙️ الإعدادات</h3>
 
-<h4 style="margin-top:10px">🎨 لون البرنامج</h4>
+<h4 style="margin-top:10px" data-i18n="themeTitle">🎨 لون البرنامج</h4>
 <div class="row">
-<button type="button" onclick="setTheme('dark')" id="themeDark">داكن</button>
-<button type="button" onclick="setTheme('light')" id="themeLight">فاتح</button>
+<button type="button" onclick="setTheme('dark')" id="themeDark" data-i18n="darkTheme">داكن</button>
+<button type="button" onclick="setTheme('light')" id="themeLight" data-i18n="lightTheme">فاتح</button>
 </div>
 
-<h4 style="margin-top:16px">🔒 كلمة مرور القروب (للهوست فقط)</h4>
+<h4 style="margin-top:16px" data-i18n="passwordTitle">🔒 كلمة مرور القروب (للهوست فقط)</h4>
 <div class="row">
-<input id="groupPassInput" type="password" placeholder="كلمة مرور جديدة (اتركها فاضية للإلغاء)">
-<button type="button" onclick="saveGroupPassword()">حفظ</button>
+<input id="groupPassInput" type="password" placeholder="كلمة مرور جديدة (اتركها فاضية للإلغاء)" data-i18n-placeholder="newPasswordPlaceholder">
+<button type="button" onclick="saveGroupPassword()" data-i18n="save">حفظ</button>
 </div>
 <p style="font-size:11px;color:var(--muted);margin-top:4px" id="passNote">
-كلمة المرور تنحفظ في قاعدة البيانات، وأي عضو جديد لازم يدخلها عشان ينضم.
 </p>
 
-<h4 style="margin-top:16px">🔗 رابط الدخول للقروب</h4>
+<h4 style="margin-top:16px" data-i18n="inviteLinkTitle">🔗 رابط الدخول للقروب</h4>
 <div class="share-box" id="shareBox"></div>
 <div class="row" style="margin-top:6px">
-<button type="button" class="secondary" onclick="copyShareLink()">نسخ الرابط</button>
+<button type="button" class="secondary" onclick="copyShareLink()" data-i18n="copyLink">نسخ الرابط</button>
 </div>
 
 <div id="hostSection" class="host-controls hidden">
-<h4>👑 تحكم الهوست</h4>
-<p style="font-size:12px;color:var(--muted);margin:0 0 8px">إدارة الأعضاء:</p>
+<h4 data-i18n="hostControlTitle">👑 تحكم الهوست</h4>
+<p style="font-size:12px;color:var(--muted);margin:0 0 8px" data-i18n="manageMembers">إدارة الأعضاء:</p>
 <div id="hostMembersList"></div>
-<h4 style="margin-top:12px">💬 المحادثات</h4>
+<h4 style="margin-top:12px" data-i18n="chatsTitle">💬 المحادثات</h4>
 <div class="row">
-<button type="button" id="chatLockBtn" onclick="toggleChatLock()">قفل المحادثات</button>
+<button type="button" id="chatLockBtn" onclick="toggleChatLock()" data-i18n="lockChat">قفل المحادثات</button>
 </div>
-<h4 style="margin-top:12px">🗑️ حذف القروب</h4>
+<h4 style="margin-top:12px" data-i18n="deleteGroupTitle">🗑️ حذف القروب</h4>
 <div class="row">
-<button type="button" class="danger" onclick="deleteGroup()">حذف القروب نهائياً</button>
+<button type="button" class="danger" onclick="deleteGroup()" data-i18n="deleteGroupBtn">حذف القروب نهائياً</button>
 </div>
 </div>
 
 <div class="row" style="margin-top:16px">
-<button type="button" class="secondary" onclick="closeModal('settingsModal')">إغلاق</button>
+<button type="button" class="secondary" onclick="closeModal('settingsModal')" data-i18n="close">إغلاق</button>
 </div>
 </div>
 </div>
@@ -404,16 +409,16 @@ button.danger{background:var(--danger)}
 <div class="modal-bg hidden" id="eventModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('eventModal')">✕</button>
-<h3>➕ إضافة موعد</h3>
+<h3 data-i18n="addEventTitle">➕ إضافة موعد</h3>
 <div class="row">
-<input id="evTitle" placeholder="عنوان الموعد (يتعبأ تلقائياً حسب النوع)">
+<input id="evTitle" placeholder="عنوان الموعد" data-i18n-placeholder="eventTitlePlaceholder">
 <select id="evType">
-<option value="أعراس وعزائم">🎉 أعراس وعزائم</option>
-<option value="رياضات">⚽ رياضات</option>
-<option value="موعد عمل">💼 موعد عمل</option>
-<option value="طلعات">🏕️ طلعات</option>
-<option value="ترفيه">🎮 ترفيه</option>
-<option value="أخرى">📌 أخرى</option>
+<option value="أعراس وعزائم" data-i18n="typeWeddings">🎉 أعراس وعزائم</option>
+<option value="رياضات" data-i18n="typeSports">⚽ رياضات</option>
+<option value="موعد عمل" data-i18n="typeWork">💼 موعد عمل</option>
+<option value="طلعات" data-i18n="typeOutings">🏕️ طلعات</option>
+<option value="ترفيه" data-i18n="typeEntertainment">🎮 ترفيه</option>
+<option value="أخرى" data-i18n="typeOther">📌 أخرى</option>
 </select>
 </div>
 <div class="row" style="margin-top:10px">
@@ -421,13 +426,13 @@ button.danger{background:var(--danger)}
 <input id="evTime" type="time">
 </div>
 <div class="row" style="margin-top:10px">
-<input id="evPlace" placeholder="المكان">
+<input id="evPlace" placeholder="المكان" data-i18n-placeholder="placePlaceholder">
 </div>
 <div class="row" style="margin-top:10px">
-<textarea id="evDesc" placeholder="الوصف (اختياري)" rows="3"></textarea>
+<textarea id="evDesc" placeholder="الوصف (اختياري)" rows="3" data-i18n-placeholder="descPlaceholder"></textarea>
 </div>
 <div class="row" style="margin-top:12px">
-<button type="button" onclick="addEvent()">إضافة</button>
+<button type="button" onclick="addEvent()" data-i18n="add">إضافة</button>
 </div>
 </div>
 </div>
@@ -438,7 +443,7 @@ button.danger{background:var(--danger)}
 <h3 id="dayModalTitle"></h3>
 <div id="dayModalList"></div>
 <div class="row" style="margin-top:12px">
-<button type="button" onclick="openEventModalFromDay()">➕ إضافة موعد</button>
+<button type="button" onclick="openEventModalFromDay()" data-i18n="addEventBtn">➕ إضافة موعد</button>
 </div>
 </div>
 </div>
@@ -446,13 +451,13 @@ button.danger{background:var(--danger)}
 <div class="modal-bg hidden" id="messagesModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('messagesModal')">✕</button>
-<h3>💬 مراسلة القروب</h3>
-<div id="chatLockedNote" class="hidden" style="text-align:center;color:var(--danger);padding:10px;font-weight:bold">🔒 المحادثات مقفلة من قبل الهوست</div>
+<h3 data-i18n="messagesTitle">💬 مراسلة القروب</h3>
+<div id="chatLockedNote" class="hidden" style="text-align:center;color:var(--danger);padding:10px;font-weight:bold" data-i18n="chatLocked">🔒 المحادثات مقفلة من قبل الهوست</div>
 <div class="chat-wrap">
 <div class="chat-messages" id="messagesList"></div>
 <div class="chat-input-row" id="chatInputRow">
-<input id="msgInput" placeholder="اكتب رسالتك...">
-<button type="button" onclick="sendMessage()">إرسال</button>
+<input id="msgInput" placeholder="اكتب رسالتك..." data-i18n-placeholder="messagePlaceholder">
+<button type="button" onclick="sendMessage()" data-i18n="send">إرسال</button>
 </div>
 </div>
 </div>
@@ -461,13 +466,13 @@ button.danger{background:var(--danger)}
 <div class="modal-bg hidden" id="customTypeModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('customTypeModal')">✕</button>
-<h3>➕ أضف نشاطاً مخصصاً</h3>
-<p style="font-size:12px;color:var(--muted)">اكتب اسم النشاط المكرر عندك، وسيُضاف كزر بجانب الأنشطة السريعة:</p>
+<h3 data-i18n="customTypeTitle">➕ أضف نشاطاً مخصصاً</h3>
+<p style="font-size:12px;color:var(--muted)" data-i18n="customTypeDesc">اكتب اسم النشاط المكرر عندك، وسيُضاف كزر بجانب الأنشطة السريعة:</p>
 <div class="row" style="margin-top:10px">
-<input id="customTypeInput" placeholder="مثال: قهوة الصباح، جلسة عائلية...">
+<input id="customTypeInput" placeholder="مثال: قهوة الصباح..." data-i18n-placeholder="customTypePlaceholder">
 </div>
 <div class="row" style="margin-top:12px">
-<button type="button" onclick="addCustomType()">حفظ</button>
+<button type="button" onclick="addCustomType()" data-i18n="save">حفظ</button>
 </div>
 </div>
 </div>
@@ -475,22 +480,22 @@ button.danger{background:var(--danger)}
 <div class="modal-bg hidden" id="createGroupModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('createGroupModal')">✕</button>
-<h3>➕ إنشاء قروب جديد</h3>
+<h3 data-i18n="createGroupTitle">➕ إنشاء قروب جديد</h3>
 <div class="row">
-<input id="createGroupName" placeholder="اسم القروب (مثال: عائلة-1)">
+<input id="createGroupName" placeholder="اسم القروب (مثال: عائلة-1)" data-i18n-placeholder="groupNamePlaceholder">
 <select id="createGroupType">
-<option value="عائلة">عائلة</option>
-<option value="أصدقاء">أصدقاء</option>
-<option value="فردي">فردي</option>
+<option value="عائلة" data-i18n="typeFamily">عائلة</option>
+<option value="أصدقاء" data-i18n="typeFriends">أصدقاء</option>
+<option value="فردي" data-i18n="typeIndividual">فردي</option>
 </select>
 </div>
 <div class="row" style="margin-top:10px">
-<input id="createGroupPass" type="password" placeholder="كلمة مرور القروب (اختياري)">
+<input id="createGroupPass" type="password" placeholder="كلمة مرور القروب (اختياري)" data-i18n-placeholder="groupPassPlaceholder">
 </div>
 <div class="row" style="margin-top:12px">
-<button type="button" onclick="createGroup()">إنشاء</button>
+<button type="button" onclick="createGroup()" data-i18n="create">إنشاء</button>
 </div>
-<p style="font-size:11px;color:var(--muted);margin-top:8px">
+<p style="font-size:11px;color:var(--muted);margin-top:8px" data-i18n="hostNote">
 أنت ستكون الهوست (المضيف) لهذا القروب تلقائياً.
 </p>
 </div>
@@ -499,20 +504,20 @@ button.danger{background:var(--danger)}
 <div class="modal-bg hidden" id="joinGroupModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('joinGroupModal')">✕</button>
-<h3>🔑 انضم لقروب</h3>
+<h3 data-i18n="joinGroupTitle">🔑 انضم لقروب</h3>
 <div class="row">
-<input id="joinGroupName" placeholder="اسم القروب">
+<input id="joinGroupName" placeholder="اسم القروب" data-i18n-placeholder="groupNamePlaceholder2">
 <select id="joinGroupType">
-<option value="عائلة">عائلة</option>
-<option value="أصدقاء">أصدقاء</option>
-<option value="فردي">فردي</option>
+<option value="عائلة" data-i18n="typeFamily">عائلة</option>
+<option value="أصدقاء" data-i18n="typeFriends">أصدقاء</option>
+<option value="فردي" data-i18n="typeIndividual">فردي</option>
 </select>
 </div>
 <div class="row" style="margin-top:10px">
-<input id="joinGroupPass" type="password" placeholder="كلمة مرور القروب (إذا وجدت)">
+<input id="joinGroupPass" type="password" placeholder="كلمة مرور القروب (إذا وجدت)" data-i18n-placeholder="groupPassJoinPlaceholder">
 </div>
 <div class="row" style="margin-top:12px">
-<button type="button" onclick="joinGroup()">انضم</button>
+<button type="button" onclick="joinGroup()" data-i18n="join">انضم</button>
 </div>
 </div>
 </div>
@@ -539,15 +544,281 @@ const auth = getAuth(app);
 const db = getDatabase(app);
 
 const PALETTE = ['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16'];
-const arabicDays = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const arabicMonths = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-const SUB_TYPES = {
-  'رياضات': ['كرة القدم', 'البادل', 'التنس', 'السلة', 'السباحة'],
-  'طلعات': ['بر', 'بحر', 'مشي', 'مول (مجمع تجاري)', 'زيارة الأهل'],
-  'ترفيه': ['سينما', 'مطعم', 'ألعاب', 'قهوة', 'حديقة']
+const I18N = {
+  ar: {
+    subtitle: 'أداة خفيفة لجدولة مواعيد العائلة والأصدقاء<br>تقويم مشترك • مزامنة فورية • دردشة جماعية',
+    loginBtn: '🚀 تسجيل الدخول',
+    feat1Title: 'تقويم مشترك', feat1Desc: 'كل الأعضاء يشوفون نفس المواعيد',
+    feat2Title: 'مزامنة فورية', feat2Desc: 'أي موعد يظهر عند الكل مباشرة',
+    feat3Title: 'دردشة جماعية', feat3Desc: 'تواصل مع أعضاء القروب',
+    feat4Title: 'تحكم الهوست', feat4Desc: 'إدارة الأعضاء والمحادثات',
+    aboutTitle: '📌 About Us',
+    aboutNote: '⚠️ هذا الموقع تمت برمجته عن طريق الذكاء الاصطناعي',
+    footer: '© 2026 Jadwil — جميع الحقوق محفوظة',
+    authTitleLogin: 'تسجيل الدخول', authTitleSignup: 'إنشاء حساب جديد',
+    emailPlaceholder: 'الإيميل', passwordPlaceholder: 'كلمة المرور',
+    namePlaceholder: 'اسمك (مطلوب عند إنشاء حساب جديد)',
+    loginSubmit: 'دخول', signupSubmit: 'إنشاء حساب',
+    signupToggle: 'إنشاء حساب جديد', loginToggle: 'لدي حساب بالفعل',
+    googleLogin: 'تسجيل الدخول بجوجل', back: 'رجوع',
+    welcome: 'مرحباً،', settingsBtn: '⚙️ الإعدادات', dataBtn: 'البيانات',
+    messagesBtn: '💬 الرسائل', logoutBtn: 'خروج',
+    noGroupsTitle: '📭 ليس لديك قروبات بعد',
+    noGroupsDesc: 'يمكنك إنشاء قروب جديد أو الانضمام إلى قروب موجود',
+    createGroupBtn: '➕ إنشاء قروب', joinGroupBtn: '🔑 انضم لقروب',
+    membersTitle: '👥 أعضاء القروب', myGroupsTitle: '📁 قروباتي',
+    loading: 'جاري التحميل...',
+    dayView: 'يومي', weekView: 'أسبوعي', monthView: 'شهري',
+    typeWeddings: '🎉 أعراس وعزائم', typeSports: '⚽ رياضات',
+    typeWork: '💼 موعد عمل', typeOutings: '🏕️ طلعات',
+    typeEntertainment: '🎮 ترفيه', typeOther: '📌 أخرى',
+    typeFamily: 'عائلة', typeFriends: 'أصدقاء', typeIndividual: 'فردي',
+    addEventBtn: '➕ إضافة موعد', addEventTitle: '➕ إضافة موعد',
+    eventTitlePlaceholder: 'عنوان الموعد', placePlaceholder: 'المكان',
+    descPlaceholder: 'الوصف (اختياري)', add: 'إضافة',
+    myDataTitle: '📋 بياناتي', phonePlaceholder: 'رقم الجوال (اختياري)',
+    emailOptional: 'الإيميل (اختياري)', choosePhoto: '📷 اختر صورة',
+    delete: 'حذف', myColor: 'لوني:', save: 'حفظ',
+    settingsTitle: '⚙️ الإعدادات', themeTitle: '🎨 لون البرنامج',
+    darkTheme: 'داكن', lightTheme: 'فاتح',
+    passwordTitle: '🔒 كلمة مرور القروب (للهوست فقط)',
+    newPasswordPlaceholder: 'كلمة مرور جديدة (اتركها فاضية للإلغاء)',
+    inviteLinkTitle: '🔗 رابط الدخول للقروب', copyLink: 'نسخ الرابط',
+    hostControlTitle: '👑 تحكم الهوست', manageMembers: 'إدارة الأعضاء:',
+    chatsTitle: '💬 المحادثات', lockChat: 'قفل المحادثات',
+    deleteGroupTitle: '🗑️ حذف القروب', deleteGroupBtn: 'حذف القروب نهائياً',
+    close: 'إغلاق', messagesTitle: '💬 مراسلة القروب',
+    chatLocked: '🔒 المحادثات مقفلة من قبل الهوست',
+    messagePlaceholder: 'اكتب رسالتك...', send: 'إرسال',
+    customTypeTitle: '➕ أضف نشاطاً مخصصاً',
+    customTypeDesc: 'اكتب اسم النشاط المكرر عندك، وسيُضاف كزر بجانب الأنشطة السريعة:',
+    customTypePlaceholder: 'مثال: قهوة الصباح...',
+    createGroupTitle: '➕ إنشاء قروب جديد',
+    groupNamePlaceholder: 'اسم القروب (مثال: عائلة-1)',
+    groupPassPlaceholder: 'كلمة مرور القروب (اختياري)',
+    create: 'إنشاء',
+    hostNote: 'أنت ستكون الهوست (المضيف) لهذا القروب تلقائياً.',
+    joinGroupTitle: '🔑 انضم لقروب',
+    groupNamePlaceholder2: 'اسم القروب',
+    groupPassJoinPlaceholder: 'كلمة مرور القروب (إذا وجدت)',
+    join: 'انضم',
+    noEvents: 'لا توجد مواعيد', noMembers: 'لا يوجد أعضاء',
+    noOtherMembers: 'لا يوجد أعضاء آخرون',
+    kick: 'طرد', ban: 'منع', cancel: 'إلغاء',
+    confirmDeleteEvent: 'حذف الموعد؟',
+    confirmKick: 'طرد العضو؟', confirmBan: 'منع العضو من الدخول؟',
+    confirmDeleteGroup1: '⚠️ حذف القروب نهائياً؟ لا يمكن التراجع!',
+    confirmDeleteGroup2: 'تأكيد أخير: سيتم حذف كل الأعضاء والمواعيد والرسائل.',
+    toastEventAdded: '✅ تم إضافة الموعد',
+    toastDataSaved: '✅ تم حفظ البيانات',
+    toastGroupCreated: '✅ تم إنشاء القروب: ',
+    toastGroupJoined: '✅ انضممت للقروب: ',
+    toastKicked: '✅ تم الطرد',
+    toastBanned: '✅ تم المنع',
+    toastChatLocked: '✅ تم قفل المحادثات',
+    toastChatUnlocked: '✅ تم فتح المحادثات',
+    toastPassSaved: '✅ تم حفظ كلمة المرور',
+    toastPassRemoved: '✅ تم إلغاء كلمة المرور',
+    toastLinkCopied: '✅ تم نسخ الرابط',
+    toastGroupDeleted: '✅ تم حذف القروب',
+    toastCustomTypeAdded: '✅ تم إضافة النشاط: ',
+    toastNotMember: '⚠️ لم تعد عضواً في هذا القروب',
+    toastLeftGroup: '✅ غادرت القروب',
+    alertFillTitleDate: 'اكمل العنوان والتاريخ والوقت',
+    alertEnterName: 'اكتب اسمك',
+    alertEnterGroup: 'اكتب اسم القروب',
+    alertEmailPass: 'الإيميل وكلمة المرور إجباريان',
+    alertWrongPass: 'كلمة المرور غير صحيحة',
+    alertBanned: 'أنت ممنوع من الدخول',
+    alertGroupExists: 'هذا القروب موجود بالفعل. استخدم "انضم لقروب" بدلاً من ذلك.',
+    alertGroupNotExists: 'هذا القروب غير موجود. تحقق من الاسم أو أنشئ قروباً جديداً.',
+    alertImageOnly: 'اختر ملف صورة فقط',
+    alertImageTooBig: 'الصورة كبيرة جداً (الحد 2 ميجا)',
+    alertCustomTypeName: 'اكتب اسم النشاط',
+    alertHostOnlyPass: 'كلمة المرور للهوست فقط',
+    alertHostOnlyDelete: 'حذف القروب للهوست فقط',
+    alertChatLocked: 'المحادثات مقفلة',
+    alertNotInGroup: 'اختر قروباً من القائمة الجانبية',
+    months: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+    days: ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
+    monthEventsTitle: '📌 مواعيد الشهر',
+    weekEventsTitle: '📌 مواعيد الأسبوع',
+    dayEventsTitle: '📌 مواعيد اليوم',
+    groupLabel: 'القروب: ',
+    noGroupsShort: 'لا توجد قروبات.',
+    chooseGroup: 'اختر قروباً من القائمة الجانبية',
+    host: 'HOST',
+    you: ' (أنت)',
+    noChatMessages: 'لا توجد رسائل بعد.',
+    passNoteHost: 'كلمة المرور تنحفظ في قاعدة البيانات، وأي عضو جديد لازم يدخلها عشان ينضم.',
+    passNoteGuest: 'كلمة المرور تُدار من قبل الهوست فقط.'
+  },
+  en: {
+    subtitle: 'A lightweight tool for scheduling family and friends hangouts<br>Shared calendar • Real-time sync • Group chat',
+    loginBtn: '🚀 Login',
+    feat1Title: 'Shared Calendar', feat1Desc: 'All members see the same events',
+    feat2Title: 'Real-time Sync', feat2Desc: 'Any event appears instantly for everyone',
+    feat3Title: 'Group Chat', feat3Desc: 'Talk with your group members',
+    feat4Title: 'Host Control', feat4Desc: 'Manage members and chats',
+    aboutTitle: '📌 About Us',
+    aboutNote: '⚠️ This site was built with AI assistance',
+    footer: '© 2026 Jadwil — All rights reserved',
+    authTitleLogin: 'Login', authTitleSignup: 'Create New Account',
+    emailPlaceholder: 'Email', passwordPlaceholder: 'Password',
+    namePlaceholder: 'Your name (required for signup)',
+    loginSubmit: 'Login', signupSubmit: 'Sign Up',
+    signupToggle: 'Create new account', loginToggle: 'I already have an account',
+    googleLogin: 'Sign in with Google', back: 'Back',
+    welcome: 'Welcome,', settingsBtn: '⚙️ Settings', dataBtn: 'Profile',
+    messagesBtn: '💬 Messages', logoutBtn: 'Logout',
+    noGroupsTitle: '📭 You have no groups yet',
+    noGroupsDesc: 'You can create a new group or join an existing one',
+    createGroupBtn: '➕ Create Group', joinGroupBtn: '🔑 Join Group',
+    membersTitle: '👥 Group Members', myGroupsTitle: '📁 My Groups',
+    loading: 'Loading...',
+    dayView: 'Day', weekView: 'Week', monthView: 'Month',
+    typeWeddings: '🎉 Weddings', typeSports: '⚽ Sports',
+    typeWork: '💼 Work', typeOutings: '🏕️ Outings',
+    typeEntertainment: '🎮 Entertainment', typeOther: '📌 Other',
+    typeFamily: 'Family', typeFriends: 'Friends', typeIndividual: 'Individual',
+    addEventBtn: '➕ Add Event', addEventTitle: '➕ Add Event',
+    eventTitlePlaceholder: 'Event title', placePlaceholder: 'Place',
+    descPlaceholder: 'Description (optional)', add: 'Add',
+    myDataTitle: '📋 My Profile', phonePlaceholder: 'Phone (optional)',
+    emailOptional: 'Email (optional)', choosePhoto: '📷 Choose photo',
+    delete: 'Delete', myColor: 'My color:', save: 'Save',
+    settingsTitle: '⚙️ Settings', themeTitle: '🎨 App Theme',
+    darkTheme: 'Dark', lightTheme: 'Light',
+    passwordTitle: '🔒 Group Password (Host only)',
+    newPasswordPlaceholder: 'New password (leave empty to cancel)',
+    inviteLinkTitle: '🔗 Group Invite Link', copyLink: 'Copy Link',
+    hostControlTitle: '👑 Host Control', manageMembers: 'Manage members:',
+    chatsTitle: '💬 Chats', lockChat: 'Lock Chat',
+    deleteGroupTitle: '🗑️ Delete Group', deleteGroupBtn: 'Delete Group Permanently',
+    close: 'Close', messagesTitle: '💬 Group Chat',
+    chatLocked: '🔒 Chat is locked by the Host',
+    messagePlaceholder: 'Type your message...', send: 'Send',
+    customTypeTitle: '➕ Add Custom Activity',
+    customTypeDesc: 'Type the repeated activity name, and it will be added as a button:',
+    customTypePlaceholder: 'Example: Morning Coffee...',
+    createGroupTitle: '➕ Create New Group',
+    groupNamePlaceholder: 'Group name (e.g. family-1)',
+    groupPassPlaceholder: 'Group password (optional)',
+    create: 'Create',
+    hostNote: 'You will automatically be the Host of this group.',
+    joinGroupTitle: '🔑 Join Group',
+    groupNamePlaceholder2: 'Group name',
+    groupPassJoinPlaceholder: 'Group password (if any)',
+    join: 'Join',
+    noEvents: 'No events', noMembers: 'No members',
+    noOtherMembers: 'No other members',
+    kick: 'Kick', ban: 'Ban', cancel: 'Cancel',
+    confirmDeleteEvent: 'Delete event?',
+    confirmKick: 'Kick member?', confirmBan: 'Ban member from joining?',
+    confirmDeleteGroup1: '⚠️ Delete group permanently? Cannot undo!',
+    confirmDeleteGroup2: 'Final confirm: all members, events, and messages will be deleted.',
+    toastEventAdded: '✅ Event added',
+    toastDataSaved: '✅ Data saved',
+    toastGroupCreated: '✅ Group created: ',
+    toastGroupJoined: '✅ Joined group: ',
+    toastKicked: '✅ Kicked',
+    toastBanned: '✅ Banned',
+    toastChatLocked: '✅ Chat locked',
+    toastChatUnlocked: '✅ Chat unlocked',
+    toastPassSaved: '✅ Password saved',
+    toastPassRemoved: '✅ Password removed',
+    toastLinkCopied: '✅ Link copied',
+    toastGroupDeleted: '✅ Group deleted',
+    toastCustomTypeAdded: '✅ Activity added: ',
+    toastNotMember: '⚠️ You are no longer a member of this group',
+    toastLeftGroup: '✅ Left the group',
+    alertFillTitleDate: 'Fill title, date, and time',
+    alertEnterName: 'Enter your name',
+    alertEnterGroup: 'Enter group name',
+    alertEmailPass: 'Email and password are required',
+    alertWrongPass: 'Wrong password',
+    alertBanned: 'You are banned from joining',
+    alertGroupExists: 'Group already exists. Use "Join Group" instead.',
+    alertGroupNotExists: 'Group not found. Check the name or create a new one.',
+    alertImageOnly: 'Choose an image file only',
+    alertImageTooBig: 'Image too large (max 2 MB)',
+    alertCustomTypeName: 'Enter activity name',
+    alertHostOnlyPass: 'Password is Host only',
+    alertHostOnlyDelete: 'Delete group is Host only',
+    alertChatLocked: 'Chat is locked',
+    alertNotInGroup: 'Choose a group from the sidebar',
+    months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+    days: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    monthEventsTitle: '📌 Month Events',
+    weekEventsTitle: '📌 Week Events',
+    dayEventsTitle: '📌 Day Events',
+    groupLabel: 'Group: ',
+    noGroupsShort: 'No groups.',
+    chooseGroup: 'Choose a group from the sidebar',
+    host: 'HOST',
+    you: ' (You)',
+    noChatMessages: 'No messages yet.',
+    passNoteHost: 'Password is saved in the database. New members must enter it to join.',
+    passNoteGuest: 'Password is managed by the Host only.'
+  }
 };
 
+let currentLang = 'ar';
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || key;
+}
+
+function applyLang(lang) {
+  currentLang = lang;
+  try { localStorage.setItem('family_schedule_lang', lang); } catch(e) {}
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if (lang === 'en') document.body.classList.add('ltr');
+  else document.body.classList.remove('ltr');
+
+  // ترجمة العناصر data-i18n
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.innerHTML = t(key);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    el.placeholder = t(key);
+  });
+
+  // زر اللغة
+  document.getElementById('langToggle').textContent = lang === 'ar' ? '🌐 EN' : '🌐 ع';
+  // تحديث العناوين الديناميكية
+  if (currentUser) {
+    document.getElementById('userName').textContent = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (lang === 'ar' ? 'مستخدم' : 'User');
+    if (currentGroup) {
+      document.getElementById('userGroup').textContent = t('groupLabel') + currentGroup;
+    }
+  }
+  // إعادة رسم التقويم إذا كان المستخدم داخل التطبيق
+  if (currentUser && currentGroup) {
+    renderCalendar();
+    renderMembers();
+    if (!document.getElementById('messagesModal').classList.contains('hidden')) renderMessages();
+    if (!document.getElementById('settingsModal').classList.contains('hidden')) {
+      const hostSection = document.getElementById('hostSection');
+      if (!hostSection.classList.contains('hidden')) {
+        renderHostMembers();
+        updateChatLockBtn();
+      }
+      document.getElementById('passNote').textContent = isHost() ? t('passNoteHost') : t('passNoteGuest');
+    }
+  }
+}
+
+function toggleLang() {
+  applyLang(currentLang === 'ar' ? 'en' : 'ar');
+}
+window.toggleLang = toggleLang;
+
+// ============ باقي الكود ============
 let currentUser = null;
 let userProfile = { name: '', email: '', color: '', phone: '', image: '' };
 let currentGroup = null;
@@ -578,9 +849,9 @@ function backToLanding() {
 }
 function toggleAuthMode() {
   authMode = authMode === 'login' ? 'signup' : 'login';
-  document.getElementById('authTitle').textContent = authMode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
-  document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? 'دخول' : 'إنشاء حساب';
-  document.getElementById('authToggleBtn').textContent = authMode === 'login' ? 'إنشاء حساب جديد' : 'لدي حساب بالفعل';
+  document.getElementById('authTitle').textContent = authMode === 'login' ? t('authTitleLogin') : t('authTitleSignup');
+  document.getElementById('authSubmitBtn').textContent = authMode === 'login' ? t('loginSubmit') : t('signupSubmit');
+  document.getElementById('authToggleBtn').textContent = authMode === 'login' ? t('signupToggle') : t('loginToggle');
   document.getElementById('authError').textContent = '';
 }
 
@@ -591,11 +862,11 @@ async function authSubmit() {
   const errEl = document.getElementById('authError');
   errEl.textContent = '';
 
-  if (!email || !password) { errEl.textContent = 'الإيميل وكلمة المرور إجباريان'; return; }
+  if (!email || !password) { errEl.textContent = t('alertEmailPass'); return; }
 
   try {
     if (authMode === 'signup') {
-      if (!name) { errEl.textContent = 'اكتب اسمك'; return; }
+      if (!name) { errEl.textContent = t('alertEnterName'); return; }
       const cred = await createUserWithEmailAndPassword(auth, email, password);
       await set(ref(db, 'users/' + cred.user.uid), {
         name: name,
@@ -623,7 +894,7 @@ async function signInWithGoogle() {
     const userSnap = await get(ref(db, 'users/' + user.uid));
     if (!userSnap.exists()) {
       await set(ref(db, 'users/' + user.uid), {
-        name: user.displayName || 'مستخدم',
+        name: user.displayName || (currentLang === 'ar' ? 'مستخدم' : 'User'),
         email: user.email,
         color: randomColor(),
         phone: '',
@@ -668,12 +939,12 @@ function loadUserProfile() {
     if (snap.exists()) {
       userProfile = snap.val();
       userGroups = userProfile.groups || {};
-      const displayName = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : 'مستخدم';
+      const displayName = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (currentLang === 'ar' ? 'مستخدم' : 'User');
       document.getElementById('userName').textContent = displayName;
       updateUIBasedOnGroups();
     } else {
       set(userRef, {
-        name: currentUser.displayName || 'مستخدم',
+        name: currentUser.displayName || (currentLang === 'ar' ? 'مستخدم' : 'User'),
         email: currentUser.email,
         color: randomColor(),
         phone: '',
@@ -703,7 +974,7 @@ function renderGroupsList() {
   const list = document.getElementById('groupsList');
   const groups = Object.keys(userGroups);
   if (!groups.length) {
-    list.innerHTML = '<p style="color:var(--muted);font-size:12px">لا توجد قروبات.</p>';
+    list.innerHTML = '<p style="color:var(--muted);font-size:12px">' + t('noGroupsShort') + '</p>';
     return;
   }
   let html = '';
@@ -732,12 +1003,12 @@ function switchGroup(groupName) {
       meta: data.meta || {}
     };
     if (!currentGroupData.members[currentUser.uid]) {
-      showToast('⚠️ لم تعد عضواً في هذا القروب');
+      showToast(t('toastNotMember'));
       leaveGroup(groupName);
       return;
     }
     document.getElementById('hostBadge').classList.toggle('hidden', !isHost());
-    document.getElementById('userGroup').textContent = 'القروب: ' + currentGroup;
+    document.getElementById('userGroup').textContent = t('groupLabel') + currentGroup;
     render();
     renderCustomTypeButtons();
   });
@@ -769,24 +1040,17 @@ async function createGroup() {
   const group = document.getElementById('createGroupName').value.trim();
   const type = document.getElementById('createGroupType').value;
   const pass = document.getElementById('createGroupPass').value.trim();
-  if (!group) { alert('اكتب اسم القروب'); return; }
+  if (!group) { alert(t('alertEnterGroup')); return; }
 
   const existing = await get(ref(db, 'groups/' + group));
-  if (existing.exists()) {
-    alert('هذا القروب موجود بالفعل. استخدم "انضم لقروب" بدلاً من ذلك.');
-    return;
-  }
+  if (existing.exists()) { alert(t('alertGroupExists')); return; }
 
   const updates = {};
-  updates['groups/' + group + '/meta'] = {
-    host: currentUser.uid,
-    type: type,
-    createdAt: Date.now()
-  };
+  updates['groups/' + group + '/meta'] = { host: currentUser.uid, type: type, createdAt: Date.now() };
   if (pass) updates['groups/' + group + '/meta/password'] = pass;
   updates['groups/' + group + '/members/' + currentUser.uid] = true;
   updates['groups/' + group + '/users/' + currentUser.uid] = {
-    name: userProfile.name || 'مستخدم',
+    name: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
     color: userProfile.color || randomColor(),
     phone: userProfile.phone || '',
     email: userProfile.email || '',
@@ -797,7 +1061,7 @@ async function createGroup() {
 
   closeModal('createGroupModal');
   switchGroup(group);
-  showToast('✅ تم إنشاء القروب: ' + group);
+  showToast(t('toastGroupCreated') + group);
 }
 
 function openJoinGroupModal() {
@@ -810,18 +1074,18 @@ async function joinGroup() {
   const group = document.getElementById('joinGroupName').value.trim();
   const type = document.getElementById('joinGroupType').value;
   const pass = document.getElementById('joinGroupPass').value.trim();
-  if (!group) { alert('اكتب اسم القروب'); return; }
+  if (!group) { alert(t('alertEnterGroup')); return; }
 
   const metaSnap = await get(ref(db, 'groups/' + group + '/meta'));
-  if (!metaSnap.exists()) { alert('هذا القروب غير موجود. تحقق من الاسم أو أنشئ قروباً جديداً.'); return; }
+  if (!metaSnap.exists()) { alert(t('alertGroupNotExists')); return; }
   const meta = metaSnap.val();
-  if (meta.password && meta.password !== pass) { alert('كلمة المرور غير صحيحة'); return; }
-  if (meta.banned && meta.banned[currentUser.uid]) { alert('أنت ممنوع من الدخول'); return; }
+  if (meta.password && meta.password !== pass) { alert(t('alertWrongPass')); return; }
+  if (meta.banned && meta.banned[currentUser.uid]) { alert(t('alertBanned')); return; }
 
   const updates = {};
   updates['groups/' + group + '/members/' + currentUser.uid] = true;
   updates['groups/' + group + '/users/' + currentUser.uid] = {
-    name: userProfile.name || 'مستخدم',
+    name: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
     color: userProfile.color || randomColor(),
     phone: userProfile.phone || '',
     email: userProfile.email || '',
@@ -832,7 +1096,7 @@ async function joinGroup() {
 
   closeModal('joinGroupModal');
   switchGroup(group);
-  showToast('✅ انضممت للقروب: ' + group);
+  showToast(t('toastGroupJoined') + group);
 }
 
 function applyTheme(theme) {
@@ -861,8 +1125,8 @@ function updateImagePreview() {
 function onImagePicked(e) {
   const file = e.target.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) { alert('اختر ملف صورة فقط'); return; }
-  if (file.size > 2*1024*1024) { alert('الصورة كبيرة جداً (الحد 2 ميجا)'); e.target.value=''; return; }
+  if (!file.type.startsWith('image/')) { alert(t('alertImageOnly')); return; }
+  if (file.size > 2*1024*1024) { alert(t('alertImageTooBig')); e.target.value=''; return; }
   const reader = new FileReader();
   reader.onload = () => {
     compressImage(reader.result, 200, 200, 0.8, (compressed) => {
@@ -900,14 +1164,15 @@ async function saveData() {
   await set(ref(db, 'users/' + currentUser.uid), updated);
   userProfile = updated;
   closeModal('dataModal');
-  showToast('✅ تم حفظ البيانات');
+  showToast(t('toastDataSaved'));
 }
 
 function openSettingsModal() {
   document.getElementById('groupPassInput').value = currentGroupData.meta.password || '';
   const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentGroup);
   document.getElementById('shareBox').innerHTML =
-    'شارك هذا الرابط مع أعضاء القروب:<br><span class="link" onclick="copyShareLink()">' + link + '</span>';
+    (currentLang === 'ar' ? 'شارك هذا الرابط مع أعضاء القروب:<br>' : 'Share this link with group members:<br>') +
+    '<span class="link" onclick="copyShareLink()">' + link + '</span>';
 
   const hostSection = document.getElementById('hostSection');
   if (isHost()) {
@@ -924,12 +1189,12 @@ function openSettingsModal() {
     passInput.disabled = true;
     passBtn.disabled = true;
     passBtn.style.opacity = '0.5';
-    document.getElementById('passNote').textContent = 'كلمة المرور تُدار من قبل الهوست فقط.';
+    document.getElementById('passNote').textContent = t('passNoteGuest');
   } else {
     passInput.disabled = false;
     passBtn.disabled = false;
     passBtn.style.opacity = '1';
-    document.getElementById('passNote').textContent = 'كلمة المرور تنحفظ في قاعدة البيانات، وأي عضو جديد لازم يدخلها عشان ينضم.';
+    document.getElementById('passNote').textContent = t('passNoteHost');
   }
 
   document.getElementById('settingsModal').classList.remove('hidden');
@@ -938,7 +1203,7 @@ function openSettingsModal() {
 function renderHostMembers() {
   const list = document.getElementById('hostMembersList');
   const members = Object.keys(currentGroupData.members || {});
-  if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">لا يوجد أعضاء</p>'; return; }
+  if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">'+t('noMembers')+'</p>'; return; }
   let html = '';
   members.forEach(uid => {
     if (uid === currentUser.uid) return;
@@ -946,84 +1211,78 @@ function renderHostMembers() {
     html += '<div class="member-control">'+
       '<div class="color-dot" style="background:'+(u.color||'#3b82f6')+'"></div>'+
       '<div class="name">'+(u.name||uid)+'</div>'+
-      '<button type="button" class="danger" onclick="kickMember(\''+uid+'\')">طرد</button>'+
-      '<button type="button" class="secondary" onclick="banMember(\''+uid+'\')">منع</button>'+
+      '<button type="button" class="danger" onclick="kickMember(\''+uid+'\')">'+t('kick')+'</button>'+
+      '<button type="button" class="secondary" onclick="banMember(\''+uid+'\')">'+t('ban')+'</button>'+
       '</div>';
   });
-  list.innerHTML = html || '<p style="color:var(--muted)">لا يوجد أعضاء آخرون</p>';
+  list.innerHTML = html || '<p style="color:var(--muted)">'+t('noOtherMembers')+'</p>';
 }
 
 async function kickMember(uid) {
-  if (!confirm('طرد العضو؟')) return;
+  if (!confirm(t('confirmKick'))) return;
   await remove(ref(db, 'groups/' + currentGroup + '/members/' + uid));
   await remove(ref(db, 'groups/' + currentGroup + '/users/' + uid));
   await remove(ref(db, 'users/' + uid + '/groups/' + currentGroup));
-  showToast('✅ تم الطرد');
+  showToast(t('toastKicked'));
 }
 async function banMember(uid) {
-  if (!confirm('منع العضو من الدخول؟')) return;
+  if (!confirm(t('confirmBan'))) return;
   await set(ref(db, 'groups/' + currentGroup + '/meta/banned/' + uid), true);
   await remove(ref(db, 'groups/' + currentGroup + '/members/' + uid));
   await remove(ref(db, 'groups/' + currentGroup + '/users/' + uid));
   await remove(ref(db, 'users/' + uid + '/groups/' + currentGroup));
-  showToast('✅ تم المنع');
+  showToast(t('toastBanned'));
 }
 
 function updateChatLockBtn() {
   const btn = document.getElementById('chatLockBtn');
   if (!btn) return;
   const locked = currentGroupData.meta && currentGroupData.meta.chatLocked;
-  btn.textContent = locked ? '🔓 فتح المحادثات' : '🔒 قفل المحادثات';
+  btn.textContent = locked ? (currentLang === 'ar' ? '🔓 فتح المحادثات' : '🔓 Unlock Chat') : t('lockChat');
 }
 async function toggleChatLock() {
   if (!isHost()) return;
   const current = currentGroupData.meta && currentGroupData.meta.chatLocked;
   await set(ref(db, 'groups/' + currentGroup + '/meta/chatLocked'), !current);
-  showToast(!current ? '✅ تم قفل المحادثات' : '✅ تم فتح المحادثات');
+  showToast(!current ? t('toastChatLocked') : t('toastChatUnlocked'));
   updateChatLockBtn();
 }
 
 async function saveGroupPassword() {
-  if (!isHost()) { alert('كلمة المرور للهوست فقط'); return; }
+  if (!isHost()) { alert(t('alertHostOnlyPass')); return; }
   const pass = document.getElementById('groupPassInput').value.trim();
   await set(ref(db, 'groups/' + currentGroup + '/meta/password'), pass);
-  showToast(pass ? '✅ تم حفظ كلمة المرور' : '✅ تم إلغاء كلمة المرور');
+  showToast(pass ? t('toastPassSaved') : t('toastPassRemoved'));
 }
 
 async function deleteGroup() {
-  if (!isHost()) { alert('حذف القروب للهوست فقط'); return; }
-  if (!confirm('⚠️ حذف القروب نهائياً؟ لا يمكن التراجع!')) return;
-  if (!confirm('تأكيد أخير: سيتم حذف كل الأعضاء والمواعيد والرسائل.')) return;
+  if (!isHost()) { alert(t('alertHostOnlyDelete')); return; }
+  if (!confirm(t('confirmDeleteGroup1'))) return;
+  if (!confirm(t('confirmDeleteGroup2'))) return;
   await remove(ref(db, 'groups/' + currentGroup));
   Object.keys(currentGroupData.members || {}).forEach(uid => {
     remove(ref(db, 'users/' + uid + '/groups/' + currentGroup));
   });
-  showToast('✅ تم حذف القروب');
+  showToast(t('toastGroupDeleted'));
   currentGroup = null;
 }
 
 function copyShareLink() {
   const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentGroup);
-  navigator.clipboard.writeText(link).then(() => showToast('✅ تم نسخ الرابط'));
+  navigator.clipboard.writeText(link).then(() => showToast(t('toastLinkCopied')));
 }
 
 function showSubTypes(type) {
   const panel = document.getElementById('subTypesPanel');
   if (panel.dataset.current === type && !panel.classList.contains('hidden')) {
-    panel.classList.add('hidden');
-    panel.dataset.current = '';
-    return;
+    panel.classList.add('hidden'); panel.dataset.current = ''; return;
   }
   const subs = SUB_TYPES[type] || [];
   if (!subs.length) { openEventModal(type); return; }
-  panel.innerHTML = subs.map(s =>
-    '<button type="button" class="sub-btn" onclick="window._pickSub(\'' + s + '\')">' + s + '</button>'
-  ).join('');
+  panel.innerHTML = subs.map(s => '<button type="button" class="sub-btn" onclick="window._pickSub(\'' + s + '\')">' + s + '</button>').join('');
   panel.dataset.current = type;
   panel.classList.remove('hidden');
-  document.querySelectorAll('.type-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.type === type);
-  });
+  document.querySelectorAll('.type-btn').forEach(b => { b.classList.toggle('active', b.dataset.type === type); });
 }
 function pickSub(sub) {
   const panel = document.getElementById('subTypesPanel');
@@ -1040,11 +1299,11 @@ function openCustomTypeModal() {
 }
 async function addCustomType() {
   const name = document.getElementById('customTypeInput').value.trim();
-  if (!name) { alert('اكتب اسم النشاط'); return; }
+  if (!name) { alert(t('alertCustomTypeName')); return; }
   const id = 'custom-' + Date.now();
   await set(ref(db, 'groups/' + currentGroup + '/meta/customTypes/' + id), { name, by: currentUser.uid });
   closeModal('customTypeModal');
-  showToast('✅ تم إضافة النشاط: ' + name);
+  showToast(t('toastCustomTypeAdded') + name);
 }
 function renderCustomTypeButtons() {
   const container = document.getElementById('typeButtons');
@@ -1067,7 +1326,7 @@ function renderCustomTypeButtons() {
     addBtn.id = 'addMoreBtn';
     addBtn.className = 'type-btn';
     addBtn.style.borderStyle = 'dashed';
-    addBtn.textContent = '➕ أضف المزيد';
+    addBtn.textContent = currentLang === 'ar' ? '➕ أضف المزيد' : '➕ Add More';
     addBtn.onclick = openCustomTypeModal;
     container.appendChild(addBtn);
   }
@@ -1108,21 +1367,21 @@ async function addEvent() {
   const time = document.getElementById('evTime').value;
   const place = document.getElementById('evPlace').value.trim();
   const desc = document.getElementById('evDesc').value.trim();
-  if (!title || !date || !time) { alert('اكمل العنوان والتاريخ والوقت'); return; }
+  if (!title || !date || !time) { alert(t('alertFillTitleDate')); return; }
   const ev = {
     id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
     title, type, date, time, place, desc,
     by: currentUser.uid,
-    byName: userProfile.name || 'مستخدم',
+    byName: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
     color: userProfile.color || '#3b82f6',
     createdAt: Date.now()
   };
   await set(ref(db, 'groups/' + currentGroup + '/events/' + ev.id), ev);
   closeModal('eventModal');
-  showToast('✅ تم إضافة الموعد');
+  showToast(t('toastEventAdded'));
 }
 async function deleteEvent(id) {
-  if (!confirm('حذف الموعد؟')) return;
+  if (!confirm(t('confirmDeleteEvent'))) return;
   await remove(ref(db, 'groups/' + currentGroup + '/events/' + id));
   if (selectedDay) openDayModal(selectedDay);
 }
@@ -1146,7 +1405,7 @@ function openMessagesModal() {
 function renderMessages() {
   const list = document.getElementById('messagesList');
   const msgs = Object.values(currentGroupData.messages || {}).sort((a,b) => a.createdAt - b.createdAt);
-  if (!msgs.length) { list.innerHTML = '<div class="chat-empty">لا توجد رسائل بعد.</div>'; return; }
+  if (!msgs.length) { list.innerHTML = '<div class="chat-empty">'+t('noChatMessages')+'</div>'; return; }
   list.innerHTML = msgs.map(m => {
     const isMe = m.by === currentUser.uid;
     const u = currentGroupData.users[m.by];
@@ -1163,13 +1422,13 @@ function renderMessages() {
 function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 async function sendMessage() {
   const locked = currentGroupData.meta && currentGroupData.meta.chatLocked;
-  if (locked && !isHost()) { alert('المحادثات مقفلة'); return; }
+  if (locked && !isHost()) { alert(t('alertChatLocked')); return; }
   const input = document.getElementById('msgInput');
   const text = input.value.trim();
   if (!text) return;
   const id = Date.now() + '-' + Math.random().toString(36).slice(2,7);
   await set(ref(db, 'groups/' + currentGroup + '/messages/' + id), {
-    by: currentUser.uid, byName: userProfile.name || 'مستخدم', text, createdAt: Date.now()
+    by: currentUser.uid, byName: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'), text, createdAt: Date.now()
   });
   input.value = '';
   renderMessages();
@@ -1202,7 +1461,7 @@ function render() {
 function renderMembers() {
   const list = document.getElementById('membersList');
   const members = Object.keys(currentGroupData.members || {});
-  if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">لا يوجد أعضاء</p>'; return; }
+  if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">'+t('noMembers')+'</p>'; return; }
   let html = '';
   members.forEach(uid => {
     const u = currentGroupData.users[uid];
@@ -1213,29 +1472,34 @@ function renderMembers() {
       ? '<div class="avatar" style="background:'+u.color+'"><img src="'+u.image+'" alt=""></div>'
       : '<div class="avatar" style="background:'+u.color+'">'+(u.name||'؟').charAt(0)+'</div>';
     html += '<div class="member">'+avatar+
-      '<div class="info"><div class="name">'+(u.name||'')+(isMe?' (أنت)':'')+(isTheHost?' <span class="host-badge">HOST</span>':'')+'</div>'+
+      '<div class="info"><div class="name">'+(u.name||'')+(isMe?t('you'):'')+(isTheHost?' <span class="host-badge">'+t('host')+'</span>':'')+'</div>'+
       '<div class="email">'+(u.email||u.phone||'')+'</div></div>'+
       '<div class="color-dot" style="background:'+u.color+'"></div></div>';
   });
   list.innerHTML = html;
 }
 function renderCalendar() {
-  if (!currentGroup) { document.getElementById('calArea').innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px">اختر قروباً من القائمة الجانبية</p>'; return; }
+  if (!currentGroup) { document.getElementById('calArea').innerHTML = '<p style="color:var(--muted);text-align:center;padding:40px">'+t('chooseGroup')+'</p>'; return; }
   if (currentView === 'month') renderMonth();
   else if (currentView === 'week') renderWeek();
   else renderDay();
 }
 
+const arabicDays = { get: () => I18N[currentLang].days };
+const arabicMonths = { get: () => I18N[currentLang].months };
+
 function renderMonth() {
+  const days = I18N[currentLang].days;
+  const months = I18N[currentLang].months;
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
-  document.getElementById('calTitle').textContent = arabicMonths[month] + ' ' + year;
+  document.getElementById('calTitle').textContent = months[month] + ' ' + year;
   const first = new Date(year, month, 1);
   const startDay = first.getDay();
   const daysInMonth = new Date(year, month+1, 0).getDate();
   const prevMonthDays = new Date(year, month, 0).getDate();
   let html = '<div class="cal-grid">';
-  for (let i = 0; i < 7; i++) html += '<div class="weekday">'+arabicDays[i]+'</div>';
+  for (let i = 0; i < 7; i++) html += '<div class="weekday">'+days[i]+'</div>';
   for (let i = startDay - 1; i >= 0; i--) html += '<div class="day-cell other-month"><div class="num">'+(prevMonthDays-i)+'</div></div>';
   const todayStr = fmt(new Date());
   let monthHasEvents = false;
@@ -1247,7 +1511,7 @@ function renderMonth() {
     html += '<div class="day-cell '+(isToday?'today':'')+'" onclick="window._openDay(\''+ds+'\')">';
     html += '<div class="num">'+d+'</div>';
     evs.slice(0,3).forEach(e => { html += '<div class="ev" style="background:'+e.color+'" title="'+e.title+'">'+e.time+' '+e.title+'</div>'; });
-    if (evs.length > 3) html += '<div style="font-size:10px;color:var(--muted);margin-top:2px">+'+(evs.length-3)+' أخرى</div>';
+    if (evs.length > 3) html += '<div style="font-size:10px;color:var(--muted);margin-top:2px">+'+(evs.length-3)+'</div>';
     html += '</div>';
   }
   const totalCells = startDay + daysInMonth;
@@ -1256,15 +1520,15 @@ function renderMonth() {
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
   if (!monthHasEvents) {
-    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الشهر</h4><div class="side-empty">لا توجد مواعيد</div>';
+    document.getElementById('sidePanel').innerHTML = '<h4>'+t('monthEventsTitle')+'</h4><div class="side-empty">'+t('noEvents')+'</div>';
   } else {
     const all = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const ds = year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
       eventsOn(ds).forEach(e => all.push(e));
     }
-    let side = '<h4>📌 مواعيد الشهر ('+all.length+')</h4>';
-    all.forEach(e => { side += sideEvent(e, e.date.slice(8)+' '+arabicMonths[month]); });
+    let side = '<h4>'+t('monthEventsTitle')+' ('+all.length+')</h4>';
+    all.forEach(e => { side += sideEvent(e, e.date.slice(8)+' '+months[month]); });
     document.getElementById('sidePanel').innerHTML = side;
   }
 }
@@ -1273,11 +1537,13 @@ function sideEvent(e, dateLabel) {
 }
 
 function renderWeek() {
+  const days = I18N[currentLang].days;
+  const months = I18N[currentLang].months;
   const start = new Date(currentDate);
   start.setDate(start.getDate() - start.getDay());
   const end = new Date(start);
   end.setDate(start.getDate() + 6);
-  document.getElementById('calTitle').textContent = start.getDate()+' '+arabicMonths[start.getMonth()]+' - '+end.getDate()+' '+arabicMonths[end.getMonth()]+' '+end.getFullYear();
+  document.getElementById('calTitle').textContent = start.getDate()+' '+months[start.getMonth()]+' - '+end.getDate()+' '+months[end.getMonth()]+' '+end.getFullYear();
   const todayStr = fmt(new Date());
   let html = '<div class="week-grid">';
   let weekHasEvents = false;
@@ -1288,22 +1554,22 @@ function renderWeek() {
     if (evs.length) weekHasEvents = true;
     const isToday = ds === todayStr;
     html += '<div class="week-col '+(isToday?'today':'')+'" onclick="window._goDay(\''+ds+'\')">';
-    html += '<div class="day-head"><div>'+arabicDays[i]+'</div><div class="dnum">'+d.getDate()+'</div></div>';
+    html += '<div class="day-head"><div>'+days[i]+'</div><div class="dnum">'+d.getDate()+'</div></div>';
     evs.forEach(e => { html += '<div class="ev" style="background:'+e.color+'"><div class="time">'+e.time+'</div><div>'+e.title+'</div></div>'; });
     html += '</div>';
   }
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
   if (!weekHasEvents) {
-    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد الأسبوع</h4><div class="side-empty">لا توجد مواعيد</div>';
+    document.getElementById('sidePanel').innerHTML = '<h4>'+t('weekEventsTitle')+'</h4><div class="side-empty">'+t('noEvents')+'</div>';
   } else {
     const all = [];
     for (let i = 0; i < 7; i++) {
       const d = new Date(start); d.setDate(start.getDate() + i);
       const ds = fmt(d);
-      eventsOn(ds).forEach(e => all.push({...e, day: arabicDays[i], dnum: d.getDate()}));
+      eventsOn(ds).forEach(e => all.push({...e, day: days[i], dnum: d.getDate()}));
     }
-    let side = '<h4>📌 مواعيد الأسبوع ('+all.length+')</h4>';
+    let side = '<h4>'+t('weekEventsTitle')+' ('+all.length+')</h4>';
     all.forEach(e => { side += sideEvent(e, e.day+' '+e.dnum); });
     document.getElementById('sidePanel').innerHTML = side;
   }
@@ -1319,9 +1585,11 @@ function goToDay(ds) {
 }
 
 function renderDay() {
+  const days = I18N[currentLang].days;
+  const months = I18N[currentLang].months;
   const ds = fmt(currentDate);
   const d = new Date(currentDate);
-  document.getElementById('calTitle').textContent = arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('calTitle').textContent = days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
   const evs = eventsOn(ds);
   const now = new Date();
   const isToday = ds === fmt(now);
@@ -1346,22 +1614,24 @@ function renderDay() {
   html += '</div>';
   document.getElementById('calArea').innerHTML = html;
   if (evs.length === 0) {
-    document.getElementById('sidePanel').innerHTML = '<h4>📌 مواعيد اليوم</h4><div class="side-empty">لا توجد مواعيد</div>';
+    document.getElementById('sidePanel').innerHTML = '<h4>'+t('dayEventsTitle')+'</h4><div class="side-empty">'+t('noEvents')+'</div>';
   } else {
-    let side = '<h4>📌 مواعيد اليوم ('+evs.length+')</h4>';
+    let side = '<h4>'+t('dayEventsTitle')+' ('+evs.length+')</h4>';
     evs.forEach(e => { side += sideEvent(e, ''); });
     document.getElementById('sidePanel').innerHTML = side;
   }
 }
 
 function openDayModal(dateStr) {
+  const days = I18N[currentLang].days;
+  const months = I18N[currentLang].months;
   selectedDay = dateStr;
   const d = new Date(dateStr+'T00:00:00');
-  document.getElementById('dayModalTitle').textContent = arabicDays[d.getDay()]+' '+d.getDate()+' '+arabicMonths[d.getMonth()]+' '+d.getFullYear();
+  document.getElementById('dayModalTitle').textContent = days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
   const evs = eventsOn(dateStr);
   const list = document.getElementById('dayModalList');
   if (!evs.length) {
-    list.innerHTML = '<p style="color:var(--muted)">لا توجد مواعيد</p>';
+    list.innerHTML = '<p style="color:var(--muted)">'+t('noEvents')+'</p>';
   } else {
     let html = '';
     evs.forEach(e => {
@@ -1370,7 +1640,7 @@ function openDayModal(dateStr) {
         '<strong>'+e.title+'</strong>'+
         '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+(e.byName||'')+'</div>'+
         (e.desc ? '<div class="desc">📝 '+e.desc+'</div>' : '')+
-        (canDelete ? '<button type="button" class="del" onclick="window._delEvent(\''+e.id+'\')">حذف</button>' : '')+
+        (canDelete ? '<button type="button" class="del" onclick="window._delEvent(\''+e.id+'\')">'+t('delete')+'</button>' : '')+
         '</div>';
     });
     list.innerHTML = html;
@@ -1416,6 +1686,7 @@ window.signInWithGoogle = signInWithGoogle;
 window.createGroup = createGroup;
 window.joinGroup = joinGroup;
 window.leaveGroup = leaveGroup;
+window.toggleLang = toggleLang;
 
 window.addEventListener('load', () => {
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
@@ -1423,6 +1694,11 @@ window.addEventListener('load', () => {
     const savedTheme = localStorage.getItem('family_schedule_theme');
     applyTheme(savedTheme || 'dark');
   } catch(e) { applyTheme('dark'); }
+
+  try {
+    const savedLang = localStorage.getItem('family_schedule_lang');
+    applyLang(savedLang || 'ar');
+  } catch(e) { applyLang('ar'); }
 
   const params = new URLSearchParams(location.search);
   const groupFromUrl = params.get('group');
