@@ -163,7 +163,6 @@ button.danger{background:var(--danger)}
 .lang-toggle{position:fixed;top:16px;left:16px;width:auto;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);z-index:50;font-size:14px}
 .lang-toggle:hover{background:rgba(255,255,255,0.2)}
 body.ltr{direction:ltr}
-body.ltr .landing-title{font-family:'Cairo','Segoe UI',sans-serif}
 </style>
 </head>
 <body>
@@ -372,13 +371,13 @@ body.ltr .landing-title{font-family:'Cairo','Segoe UI',sans-serif}
 <button type="button" onclick="setTheme('light')" id="themeLight" data-i18n="lightTheme">فاتح</button>
 </div>
 
+<div id="groupSettingsSection">
 <h4 style="margin-top:16px" data-i18n="passwordTitle">🔒 كلمة مرور القروب (للهوست فقط)</h4>
 <div class="row">
 <input id="groupPassInput" type="password" placeholder="كلمة مرور جديدة (اتركها فاضية للإلغاء)" data-i18n-placeholder="newPasswordPlaceholder">
 <button type="button" onclick="saveGroupPassword()" data-i18n="save">حفظ</button>
 </div>
-<p style="font-size:11px;color:var(--muted);margin-top:4px" id="passNote">
-</p>
+<p style="font-size:11px;color:var(--muted);margin-top:4px" id="passNote"></p>
 
 <h4 style="margin-top:16px" data-i18n="inviteLinkTitle">🔗 رابط الدخول للقروب</h4>
 <div class="share-box" id="shareBox"></div>
@@ -397,6 +396,7 @@ body.ltr .landing-title{font-family:'Cairo','Segoe UI',sans-serif}
 <h4 style="margin-top:12px" data-i18n="deleteGroupTitle">🗑️ حذف القروب</h4>
 <div class="row">
 <button type="button" class="danger" onclick="deleteGroup()" data-i18n="deleteGroupBtn">حذف القروب نهائياً</button>
+</div>
 </div>
 </div>
 
@@ -483,19 +483,19 @@ body.ltr .landing-title{font-family:'Cairo','Segoe UI',sans-serif}
 <h3 data-i18n="createGroupTitle">➕ إنشاء قروب جديد</h3>
 <div class="row">
 <input id="createGroupName" placeholder="اسم القروب (مثال: عائلة-1)" data-i18n-placeholder="groupNamePlaceholder">
-<select id="createGroupType">
+<select id="createGroupType" onchange="toggleCreateGroupFields()">
 <option value="عائلة" data-i18n="typeFamily">عائلة</option>
 <option value="أصدقاء" data-i18n="typeFriends">أصدقاء</option>
 <option value="فردي" data-i18n="typeIndividual">فردي</option>
 </select>
 </div>
-<div class="row" style="margin-top:10px">
+<div class="row" style="margin-top:10px" id="createGroupPassRow">
 <input id="createGroupPass" type="password" placeholder="كلمة مرور القروب (اختياري)" data-i18n-placeholder="groupPassPlaceholder">
 </div>
 <div class="row" style="margin-top:12px">
 <button type="button" onclick="createGroup()" data-i18n="create">إنشاء</button>
 </div>
-<p style="font-size:11px;color:var(--muted);margin-top:8px" data-i18n="hostNote">
+<p style="font-size:11px;color:var(--muted);margin-top:8px" id="createGroupNote" data-i18n="hostNote">
 أنت ستكون الهوست (المضيف) لهذا القروب تلقائياً.
 </p>
 </div>
@@ -544,6 +544,12 @@ const auth = getAuth(app);
 const db = getDatabase(app);
 
 const PALETTE = ['#3b82f6','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16'];
+
+const SUB_TYPES = {
+  'رياضات': ['كرة القدم', 'البادل', 'التنس', 'السلة', 'السباحة'],
+  'طلعات': ['بر', 'بحر', 'مشي', 'مول (مجمع تجاري)', 'زيارة الأهل'],
+  'ترفيه': ['سينما', 'مطعم', 'ألعاب', 'قهوة', 'حديقة']
+};
 
 const I18N = {
   ar: {
@@ -599,12 +605,14 @@ const I18N = {
     groupPassPlaceholder: 'كلمة مرور القروب (اختياري)',
     create: 'إنشاء',
     hostNote: 'أنت ستكون الهوست (المضيف) لهذا القروب تلقائياً.',
+    individualNote: 'سيتم إنشاء قروب فردي تلقائياً باسمك.',
     joinGroupTitle: '🔑 انضم لقروب',
     groupNamePlaceholder2: 'اسم القروب',
     groupPassJoinPlaceholder: 'كلمة مرور القروب (إذا وجدت)',
     join: 'انضم',
     noEvents: 'لا توجد مواعيد', noMembers: 'لا يوجد أعضاء',
     noOtherMembers: 'لا يوجد أعضاء آخرون',
+    individualGroupNote: 'قروب فردي — لا يمكن إضافة أعضاء',
     kick: 'طرد', ban: 'منع', cancel: 'إلغاء',
     confirmDeleteEvent: 'حذف الموعد؟',
     confirmKick: 'طرد العضو؟', confirmBan: 'منع العضو من الدخول؟',
@@ -614,6 +622,7 @@ const I18N = {
     toastDataSaved: '✅ تم حفظ البيانات',
     toastGroupCreated: '✅ تم إنشاء القروب: ',
     toastGroupJoined: '✅ انضممت للقروب: ',
+    toastIndividualCreated: '✅ تم إنشاء قروبك الفردي',
     toastKicked: '✅ تم الطرد',
     toastBanned: '✅ تم المنع',
     toastChatLocked: '✅ تم قفل المحادثات',
@@ -624,7 +633,6 @@ const I18N = {
     toastGroupDeleted: '✅ تم حذف القروب',
     toastCustomTypeAdded: '✅ تم إضافة النشاط: ',
     toastNotMember: '⚠️ لم تعد عضواً في هذا القروب',
-    toastLeftGroup: '✅ غادرت القروب',
     alertFillTitleDate: 'اكمل العنوان والتاريخ والوقت',
     alertEnterName: 'اكتب اسمك',
     alertEnterGroup: 'اكتب اسم القروب',
@@ -639,7 +647,7 @@ const I18N = {
     alertHostOnlyPass: 'كلمة المرور للهوست فقط',
     alertHostOnlyDelete: 'حذف القروب للهوست فقط',
     alertChatLocked: 'المحادثات مقفلة',
-    alertNotInGroup: 'اختر قروباً من القائمة الجانبية',
+    alertCannotJoinIndividual: 'لا يمكن الانضمام لقروب فردي',
     months: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
     days: ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],
     monthEventsTitle: '📌 مواعيد الشهر',
@@ -707,12 +715,14 @@ const I18N = {
     groupPassPlaceholder: 'Group password (optional)',
     create: 'Create',
     hostNote: 'You will automatically be the Host of this group.',
+    individualNote: 'An individual group will be created automatically.',
     joinGroupTitle: '🔑 Join Group',
     groupNamePlaceholder2: 'Group name',
     groupPassJoinPlaceholder: 'Group password (if any)',
     join: 'Join',
     noEvents: 'No events', noMembers: 'No members',
     noOtherMembers: 'No other members',
+    individualGroupNote: 'Individual group — no members can be added',
     kick: 'Kick', ban: 'Ban', cancel: 'Cancel',
     confirmDeleteEvent: 'Delete event?',
     confirmKick: 'Kick member?', confirmBan: 'Ban member from joining?',
@@ -722,6 +732,7 @@ const I18N = {
     toastDataSaved: '✅ Data saved',
     toastGroupCreated: '✅ Group created: ',
     toastGroupJoined: '✅ Joined group: ',
+    toastIndividualCreated: '✅ Individual group created',
     toastKicked: '✅ Kicked',
     toastBanned: '✅ Banned',
     toastChatLocked: '✅ Chat locked',
@@ -732,7 +743,6 @@ const I18N = {
     toastGroupDeleted: '✅ Group deleted',
     toastCustomTypeAdded: '✅ Activity added: ',
     toastNotMember: '⚠️ You are no longer a member of this group',
-    toastLeftGroup: '✅ Left the group',
     alertFillTitleDate: 'Fill title, date, and time',
     alertEnterName: 'Enter your name',
     alertEnterGroup: 'Enter group name',
@@ -747,7 +757,7 @@ const I18N = {
     alertHostOnlyPass: 'Password is Host only',
     alertHostOnlyDelete: 'Delete group is Host only',
     alertChatLocked: 'Chat is locked',
-    alertNotInGroup: 'Choose a group from the sidebar',
+    alertCannotJoinIndividual: 'Cannot join an individual group',
     months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
     days: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
     monthEventsTitle: '📌 Month Events',
@@ -765,60 +775,6 @@ const I18N = {
 };
 
 let currentLang = 'ar';
-
-function t(key) {
-  return (I18N[currentLang] && I18N[currentLang][key]) || key;
-}
-
-function applyLang(lang) {
-  currentLang = lang;
-  try { localStorage.setItem('family_schedule_lang', lang); } catch(e) {}
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  if (lang === 'en') document.body.classList.add('ltr');
-  else document.body.classList.remove('ltr');
-
-  // ترجمة العناصر data-i18n
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    el.innerHTML = t(key);
-  });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const key = el.getAttribute('data-i18n-placeholder');
-    el.placeholder = t(key);
-  });
-
-  // زر اللغة
-  document.getElementById('langToggle').textContent = lang === 'ar' ? '🌐 EN' : '🌐 ع';
-  // تحديث العناوين الديناميكية
-  if (currentUser) {
-    document.getElementById('userName').textContent = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (lang === 'ar' ? 'مستخدم' : 'User');
-    if (currentGroup) {
-      document.getElementById('userGroup').textContent = t('groupLabel') + currentGroup;
-    }
-  }
-  // إعادة رسم التقويم إذا كان المستخدم داخل التطبيق
-  if (currentUser && currentGroup) {
-    renderCalendar();
-    renderMembers();
-    if (!document.getElementById('messagesModal').classList.contains('hidden')) renderMessages();
-    if (!document.getElementById('settingsModal').classList.contains('hidden')) {
-      const hostSection = document.getElementById('hostSection');
-      if (!hostSection.classList.contains('hidden')) {
-        renderHostMembers();
-        updateChatLockBtn();
-      }
-      document.getElementById('passNote').textContent = isHost() ? t('passNoteHost') : t('passNoteGuest');
-    }
-  }
-}
-
-function toggleLang() {
-  applyLang(currentLang === 'ar' ? 'en' : 'ar');
-}
-window.toggleLang = toggleLang;
-
-// ============ باقي الكود ============
 let currentUser = null;
 let userProfile = { name: '', email: '', color: '', phone: '', image: '' };
 let currentGroup = null;
@@ -832,12 +788,64 @@ let unsubGroup = null;
 let unsubUser = null;
 let currentTheme = 'dark';
 let authMode = 'login';
+let individualGroupEnsured = false;
 
 function randomColor() { return PALETTE[Math.floor(Math.random()*PALETTE.length)]; }
 function fmt(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function isHost() { return currentGroupData.meta && currentGroupData.meta.host === currentUser.uid; }
+function isIndividualGroup() { return currentGroupData.meta && currentGroupData.meta.isIndividual; }
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || key;
+}
+
+function applyLang(lang) {
+  currentLang = lang;
+  try { localStorage.setItem('family_schedule_lang', lang); } catch(e) {}
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if (lang === 'en') document.body.classList.add('ltr');
+  else document.body.classList.remove('ltr');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (key === 'hostNote') return; // handled by toggleCreateGroupFields
+    el.innerHTML = t(key);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    el.placeholder = t(key);
+  });
+
+  document.getElementById('langToggle').textContent = lang === 'ar' ? '🌐 EN' : '🌐 ع';
+  if (currentUser) {
+    document.getElementById('userName').textContent = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (lang === 'ar' ? 'مستخدم' : 'User');
+    if (currentGroup) {
+      document.getElementById('userGroup').textContent = t('groupLabel') + currentGroup;
+    }
+  }
+  if (currentUser && currentGroup) {
+    renderCalendar();
+    renderMembers();
+    if (!document.getElementById('messagesModal').classList.contains('hidden')) renderMessages();
+    if (!document.getElementById('settingsModal').classList.contains('hidden')) {
+      const hostSection = document.getElementById('hostSection');
+      if (!hostSection.classList.contains('hidden')) {
+        renderHostMembers();
+        updateChatLockBtn();
+      }
+      document.getElementById('passNote').textContent = isHost() ? t('passNoteHost') : t('passNoteGuest');
+    }
+  }
+  // update createGroup note
+  toggleCreateGroupFields();
+}
+
+function toggleLang() {
+  applyLang(currentLang === 'ar' ? 'en' : 'ar');
+}
 
 function showAuthScreen() {
   document.getElementById('landingPage').classList.add('hidden');
@@ -910,6 +918,7 @@ async function signInWithGoogle() {
 function logout() {
   if (unsubGroup) { unsubGroup(); unsubGroup = null; }
   if (unsubUser) { unsubUser(); unsubUser = null; }
+  individualGroupEnsured = false;
   signOut(auth);
 }
 
@@ -926,11 +935,46 @@ onAuthStateChanged(auth, (user) => {
     currentGroup = null;
     currentGroupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
     userGroups = {};
+    individualGroupEnsured = false;
     document.getElementById('app').classList.add('hidden');
     document.getElementById('landingPage').classList.remove('hidden');
     document.getElementById('authScreen').classList.add('hidden');
   }
 });
+
+async function ensureIndividualGroup() {
+  const groupName = 'فردي-' + currentUser.uid;
+  const groupRef = ref(db, 'groups/' + groupName);
+  const snap = await get(groupRef);
+  if (!snap.exists()) {
+    const updates = {};
+    updates['groups/' + groupName + '/meta'] = {
+      host: currentUser.uid,
+      type: 'فردي',
+      isIndividual: true,
+      createdAt: Date.now()
+    };
+    updates['groups/' + groupName + '/members/' + currentUser.uid] = true;
+    updates['groups/' + groupName + '/users/' + currentUser.uid] = {
+      name: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
+      color: userProfile.color || randomColor(),
+      phone: userProfile.phone || '',
+      email: userProfile.email || '',
+      image: userProfile.image || ''
+    };
+    updates['users/' + currentUser.uid + '/groups/' + groupName] = true;
+    await update(ref(db), updates);
+  } else {
+    const userGroupsSnap = await get(ref(db, 'users/' + currentUser.uid + '/groups'));
+    const groups = userGroupsSnap.exists() ? userGroupsSnap.val() : {};
+    if (!groups[groupName]) {
+      await update(ref(db), {
+        ['users/' + currentUser.uid + '/groups/' + groupName]: true,
+        ['groups/' + groupName + '/members/' + currentUser.uid]: true
+      });
+    }
+  }
+}
 
 function loadUserProfile() {
   if (unsubUser) unsubUser();
@@ -941,7 +985,16 @@ function loadUserProfile() {
       userGroups = userProfile.groups || {};
       const displayName = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (currentLang === 'ar' ? 'مستخدم' : 'User');
       document.getElementById('userName').textContent = displayName;
-      updateUIBasedOnGroups();
+      if (!individualGroupEnsured) {
+        individualGroupEnsured = true;
+        ensureIndividualGroup().then(() => {
+          updateUIBasedOnGroups();
+        }).catch(() => {
+          updateUIBasedOnGroups();
+        });
+      } else {
+        updateUIBasedOnGroups();
+      }
     } else {
       set(userRef, {
         name: currentUser.displayName || (currentLang === 'ar' ? 'مستخدم' : 'User'),
@@ -980,8 +1033,9 @@ function renderGroupsList() {
   let html = '';
   groups.forEach(g => {
     const active = g === currentGroup;
+    const isInd = g.startsWith('فردي-');
     html += '<div class="group-item '+(active?'active':'')+'" onclick="window._switchGroup(\''+g+'\')">'+
-      '<span class="gicon">📁</span>'+
+      '<span class="gicon">'+(isInd?'👤':'📁')+'</span>'+
       '<div class="gname">'+g+'</div>'+
       '</div>';
   });
@@ -1033,13 +1087,44 @@ function leaveGroup(groupName) {
 function openCreateGroupModal() {
   document.getElementById('createGroupName').value = '';
   document.getElementById('createGroupPass').value = '';
+  document.getElementById('createGroupType').value = 'عائلة';
+  toggleCreateGroupFields();
   document.getElementById('createGroupModal').classList.remove('hidden');
+}
+
+function toggleCreateGroupFields() {
+  const type = document.getElementById('createGroupType').value;
+  const nameInput = document.getElementById('createGroupName');
+  const passRow = document.getElementById('createGroupPassRow');
+  const note = document.getElementById('createGroupNote');
+  if (type === 'فردي') {
+    nameInput.style.display = 'none';
+    passRow.style.display = 'none';
+    if (note) note.textContent = t('individualNote');
+  } else {
+    nameInput.style.display = 'block';
+    passRow.style.display = 'flex';
+    if (note) note.textContent = t('hostNote');
+  }
 }
 
 async function createGroup() {
   const group = document.getElementById('createGroupName').value.trim();
   const type = document.getElementById('createGroupType').value;
   const pass = document.getElementById('createGroupPass').value.trim();
+
+  if (type === 'فردي') {
+    await ensureIndividualGroup();
+    closeModal('createGroupModal');
+    const indGroup = 'فردي-' + currentUser.uid;
+    if (!userGroups[indGroup]) {
+      userGroups[indGroup] = true;
+    }
+    switchGroup(indGroup);
+    showToast(t('toastIndividualCreated'));
+    return;
+  }
+
   if (!group) { alert(t('alertEnterGroup')); return; }
 
   const existing = await get(ref(db, 'groups/' + group));
@@ -1057,7 +1142,7 @@ async function createGroup() {
     image: userProfile.image || ''
   };
   updates['users/' + currentUser.uid + '/groups/' + group] = true;
- await update(ref(db), updates);
+  await update(ref(db), updates);
 
   closeModal('createGroupModal');
   switchGroup(group);
@@ -1079,6 +1164,9 @@ async function joinGroup() {
   const metaSnap = await get(ref(db, 'groups/' + group + '/meta'));
   if (!metaSnap.exists()) { alert(t('alertGroupNotExists')); return; }
   const meta = metaSnap.val();
+
+  if (meta.isIndividual) { alert(t('alertCannotJoinIndividual')); return; }
+
   if (meta.password && meta.password !== pass) { alert(t('alertWrongPass')); return; }
   if (meta.banned && meta.banned[currentUser.uid]) { alert(t('alertBanned')); return; }
 
@@ -1168,33 +1256,40 @@ async function saveData() {
 }
 
 function openSettingsModal() {
-  document.getElementById('groupPassInput').value = currentGroupData.meta.password || '';
-  const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentGroup);
-  document.getElementById('shareBox').innerHTML =
-    (currentLang === 'ar' ? 'شارك هذا الرابط مع أعضاء القروب:<br>' : 'Share this link with group members:<br>') +
-    '<span class="link" onclick="copyShareLink()">' + link + '</span>';
-
-  const hostSection = document.getElementById('hostSection');
-  if (isHost()) {
-    hostSection.classList.remove('hidden');
-    renderHostMembers();
-    updateChatLockBtn();
+  const isInd = isIndividualGroup();
+  const groupSettingsSection = document.getElementById('groupSettingsSection');
+  if (isInd) {
+    groupSettingsSection.classList.add('hidden');
   } else {
-    hostSection.classList.add('hidden');
-  }
+    groupSettingsSection.classList.remove('hidden');
+    document.getElementById('groupPassInput').value = currentGroupData.meta.password || '';
+    const link = location.origin + location.pathname + '?group=' + encodeURIComponent(currentGroup);
+    document.getElementById('shareBox').innerHTML =
+      (currentLang === 'ar' ? 'شارك هذا الرابط مع أعضاء القروب:<br>' : 'Share this link with group members:<br>') +
+      '<span class="link" onclick="copyShareLink()">' + link + '</span>';
 
-  const passInput = document.getElementById('groupPassInput');
-  const passBtn = passInput.nextElementSibling;
-  if (!isHost()) {
-    passInput.disabled = true;
-    passBtn.disabled = true;
-    passBtn.style.opacity = '0.5';
-    document.getElementById('passNote').textContent = t('passNoteGuest');
-  } else {
-    passInput.disabled = false;
-    passBtn.disabled = false;
-    passBtn.style.opacity = '1';
-    document.getElementById('passNote').textContent = t('passNoteHost');
+    const hostSection = document.getElementById('hostSection');
+    if (isHost()) {
+      hostSection.classList.remove('hidden');
+      renderHostMembers();
+      updateChatLockBtn();
+    } else {
+      hostSection.classList.add('hidden');
+    }
+
+    const passInput = document.getElementById('groupPassInput');
+    const passBtn = passInput.nextElementSibling;
+    if (!isHost()) {
+      passInput.disabled = true;
+      passBtn.disabled = true;
+      passBtn.style.opacity = '0.5';
+      document.getElementById('passNote').textContent = t('passNoteGuest');
+    } else {
+      passInput.disabled = false;
+      passBtn.disabled = false;
+      passBtn.style.opacity = '1';
+      document.getElementById('passNote').textContent = t('passNoteHost');
+    }
   }
 
   document.getElementById('settingsModal').classList.remove('hidden');
@@ -1460,6 +1555,10 @@ function render() {
 }
 function renderMembers() {
   const list = document.getElementById('membersList');
+  if (isIndividualGroup()) {
+    list.innerHTML = '<p style="color:var(--muted)">' + t('individualGroupNote') + '</p>';
+    return;
+  }
   const members = Object.keys(currentGroupData.members || {});
   if (!members.length) { list.innerHTML = '<p style="color:var(--muted)">'+t('noMembers')+'</p>'; return; }
   let html = '';
@@ -1484,9 +1583,6 @@ function renderCalendar() {
   else if (currentView === 'week') renderWeek();
   else renderDay();
 }
-
-const arabicDays = { get: () => I18N[currentLang].days };
-const arabicMonths = { get: () => I18N[currentLang].months };
 
 function renderMonth() {
   const days = I18N[currentLang].days;
@@ -1687,6 +1783,8 @@ window.createGroup = createGroup;
 window.joinGroup = joinGroup;
 window.leaveGroup = leaveGroup;
 window.toggleLang = toggleLang;
+window.toggleCreateGroupFields = toggleCreateGroupFields;
+window.ensureIndividualGroup = ensureIndividualGroup;
 
 window.addEventListener('load', () => {
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
