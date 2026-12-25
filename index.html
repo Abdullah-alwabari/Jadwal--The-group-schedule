@@ -1092,7 +1092,7 @@ async function joinGroup() {
     image: userProfile.image || ''
   };
   updates['users/' + currentUser.uid + '/groups/' + group] = true;
-  await set(ref(db), updates);
+  await update(ref(db), updates);
 
   closeModal('joinGroupModal');
   switchGroup(group);
