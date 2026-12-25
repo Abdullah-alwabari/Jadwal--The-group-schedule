@@ -18,7 +18,7 @@ body.light{
   --text:#0f172a; --muted:#64748b; --accent:#2563eb; --accent2:#1d4ed8;
 }
 *{box-sizing:border-box;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
-body{margin:0;background:var(--bg);color:var(--text);padding:16px;transition:.2s;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);padding:16px;transition:.2s}
 h1,h2,h3{margin:0 0 12px}
 .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
 input,select,button,textarea{padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:14px;width:100%}
@@ -153,11 +153,17 @@ button.danger{background:var(--danger)}
 .group-item.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 .group-item .gname{flex:1;font-size:13px;font-weight:bold}
 .group-item .gicon{font-size:16px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state h2{color:var(--text);margin-bottom:8px}
+.empty-state p{margin-bottom:20px}
+.empty-state .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.empty-state .actions button{width:auto;padding:12px 24px;border-radius:10px}
+.google-btn{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #dadce0}
+.google-btn:hover{background:#f8f9fa}
 </style>
 </head>
 <body>
 
-<!-- ============ الصفحة الرئيسية (Landing) ============ -->
 <div id="landingPage">
   <div class="landing-wrapper">
     <div class="landing-content">
@@ -222,7 +228,6 @@ button.danger{background:var(--danger)}
   </div>
 </div>
 
-<!-- ============ شاشة تسجيل الدخول / إنشاء حساب ============ -->
 <div id="authScreen" class="hidden">
   <div class="card" style="max-width:420px;margin:40px auto;">
     <h2 id="authTitle">تسجيل الدخول</h2>
@@ -239,6 +244,12 @@ button.danger{background:var(--danger)}
       <button type="button" id="authSubmitBtn" onclick="authSubmit()">دخول</button>
     </div>
     <div class="row" style="margin-top:10px">
+      <button type="button" class="secondary google-btn" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        تسجيل الدخول بجوجل
+      </button>
+    </div>
+    <div class="row" style="margin-top:10px">
       <button type="button" class="secondary" onclick="toggleAuthMode()" id="authToggleBtn">إنشاء حساب جديد</button>
     </div>
     <div class="row" style="margin-top:10px">
@@ -248,7 +259,6 @@ button.danger{background:var(--danger)}
   </div>
 </div>
 
-<!-- ============ التطبيق ============ -->
 <div id="app" class="hidden">
 <div class="card">
 <div class="row" style="align-items:center">
@@ -264,7 +274,16 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<div class="layout">
+<div id="emptyGroupsState" class="card empty-state hidden">
+  <h2>📭 ليس لديك قروبات بعد</h2>
+  <p>يمكنك إنشاء قروب جديد أو الانضمام إلى قروب موجود</p>
+  <div class="actions">
+    <button type="button" onclick="openCreateGroupModal()">➕ إنشاء قروب جديد</button>
+    <button type="button" class="secondary" onclick="openJoinGroupModal()">🔑 انضم لقروب</button>
+  </div>
+</div>
+
+<div id="mainContent" class="layout hidden">
 <div class="card">
 <h3>👥 أعضاء القروب</h3>
 <div id="membersList"><div class="loading">جاري التحميل...</div></div>
@@ -273,7 +292,8 @@ button.danger{background:var(--danger)}
 <h4>📁 قروباتي</h4>
 <div id="groupsList"></div>
 <div class="row" style="margin-top:8px">
-<button type="button" class="secondary" onclick="openJoinGroupModal()">➕ انضم لقروب</button>
+<button type="button" class="secondary" onclick="openCreateGroupModal()">➕ إنشاء قروب</button>
+<button type="button" class="secondary" onclick="openJoinGroupModal()">🔑 انضم لقروب</button>
 </div>
 </div>
 </div>
@@ -311,7 +331,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة البيانات -->
 <div class="modal-bg hidden" id="dataModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dataModal')">✕</button>
@@ -336,7 +355,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة الإعدادات -->
 <div class="modal-bg hidden" id="settingsModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('settingsModal')">✕</button>
@@ -383,7 +401,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة إضافة موعد -->
 <div class="modal-bg hidden" id="eventModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('eventModal')">✕</button>
@@ -415,7 +432,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة اليوم -->
 <div class="modal-bg hidden" id="dayModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('dayModal')">✕</button>
@@ -427,7 +443,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة الرسائل -->
 <div class="modal-bg hidden" id="messagesModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('messagesModal')">✕</button>
@@ -443,7 +458,6 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة نشاط مخصص -->
 <div class="modal-bg hidden" id="customTypeModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('customTypeModal')">✕</button>
@@ -458,11 +472,34 @@ button.danger{background:var(--danger)}
 </div>
 </div>
 
-<!-- نافذة الانضمام لقروب -->
+<div class="modal-bg hidden" id="createGroupModal">
+<div class="modal">
+<button type="button" class="close-btn" onclick="closeModal('createGroupModal')">✕</button>
+<h3>➕ إنشاء قروب جديد</h3>
+<div class="row">
+<input id="createGroupName" placeholder="اسم القروب (مثال: عائلة-1)">
+<select id="createGroupType">
+<option value="عائلة">عائلة</option>
+<option value="أصدقاء">أصدقاء</option>
+<option value="فردي">فردي</option>
+</select>
+</div>
+<div class="row" style="margin-top:10px">
+<input id="createGroupPass" type="password" placeholder="كلمة مرور القروب (اختياري)">
+</div>
+<div class="row" style="margin-top:12px">
+<button type="button" onclick="createGroup()">إنشاء</button>
+</div>
+<p style="font-size:11px;color:var(--muted);margin-top:8px">
+أنت ستكون الهوست (المضيف) لهذا القروب تلقائياً.
+</p>
+</div>
+</div>
+
 <div class="modal-bg hidden" id="joinGroupModal">
 <div class="modal">
 <button type="button" class="close-btn" onclick="closeModal('joinGroupModal')">✕</button>
-<h3>➕ انضم لقروب</h3>
+<h3>🔑 انضم لقروب</h3>
 <div class="row">
 <input id="joinGroupName" placeholder="اسم القروب">
 <select id="joinGroupType">
@@ -484,7 +521,7 @@ button.danger{background:var(--danger)}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getDatabase, ref, onValue, set, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
@@ -576,6 +613,29 @@ async function authSubmit() {
   }
 }
 
+async function signInWithGoogle() {
+  const provider = new GoogleAuthProvider();
+  const errEl = document.getElementById('authError');
+  errEl.textContent = '';
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+    const userSnap = await get(ref(db, 'users/' + user.uid));
+    if (!userSnap.exists()) {
+      await set(ref(db, 'users/' + user.uid), {
+        name: user.displayName || 'مستخدم',
+        email: user.email,
+        color: randomColor(),
+        phone: '',
+        image: user.photoURL || '',
+        groups: {}
+      });
+    }
+  } catch (e) {
+    errEl.textContent = e.message;
+  }
+}
+
 function logout() {
   if (unsubGroup) { unsubGroup(); unsubGroup = null; }
   if (unsubUser) { unsubUser(); unsubUser = null; }
@@ -608,33 +668,42 @@ function loadUserProfile() {
     if (snap.exists()) {
       userProfile = snap.val();
       userGroups = userProfile.groups || {};
-      // عرض الاسم (وليس الإيميل)
       const displayName = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : 'مستخدم';
       document.getElementById('userName').textContent = displayName;
-      renderGroupsList();
-      if (!currentGroup) {
-        const groups = Object.keys(userGroups);
-        if (groups.length) switchGroup(groups[0]);
-      }
+      updateUIBasedOnGroups();
     } else {
-      // إنشاء ملف إذا ما موجود
       set(userRef, {
-        name: 'مستخدم',
+        name: currentUser.displayName || 'مستخدم',
         email: currentUser.email,
         color: randomColor(),
         phone: '',
-        image: '',
+        image: currentUser.photoURL || '',
         groups: {}
       });
     }
   });
 }
 
+function updateUIBasedOnGroups() {
+  const groups = Object.keys(userGroups);
+  const emptyState = document.getElementById('emptyGroupsState');
+  const mainContent = document.getElementById('mainContent');
+  if (groups.length === 0) {
+    emptyState.classList.remove('hidden');
+    mainContent.classList.add('hidden');
+  } else {
+    emptyState.classList.add('hidden');
+    mainContent.classList.remove('hidden');
+    renderGroupsList();
+    if (!currentGroup) switchGroup(groups[0]);
+  }
+}
+
 function renderGroupsList() {
   const list = document.getElementById('groupsList');
   const groups = Object.keys(userGroups);
   if (!groups.length) {
-    list.innerHTML = '<p style="color:var(--muted);font-size:12px">لا توجد قروبات. انضم لقروب أو أنشئ واحداً.</p>';
+    list.innerHTML = '<p style="color:var(--muted);font-size:12px">لا توجد قروبات.</p>';
     return;
   }
   let html = '';
@@ -685,9 +754,50 @@ function leaveGroup(groupName) {
       currentGroup = null;
       const groups = Object.keys(userGroups);
       if (groups.length) switchGroup(groups[0]);
-      else renderGroupsList();
+      else updateUIBasedOnGroups();
     }
   });
+}
+
+function openCreateGroupModal() {
+  document.getElementById('createGroupName').value = '';
+  document.getElementById('createGroupPass').value = '';
+  document.getElementById('createGroupModal').classList.remove('hidden');
+}
+
+async function createGroup() {
+  const group = document.getElementById('createGroupName').value.trim();
+  const type = document.getElementById('createGroupType').value;
+  const pass = document.getElementById('createGroupPass').value.trim();
+  if (!group) { alert('اكتب اسم القروب'); return; }
+
+  const existing = await get(ref(db, 'groups/' + group));
+  if (existing.exists()) {
+    alert('هذا القروب موجود بالفعل. استخدم "انضم لقروب" بدلاً من ذلك.');
+    return;
+  }
+
+  const updates = {};
+  updates['groups/' + group + '/meta'] = {
+    host: currentUser.uid,
+    type: type,
+    createdAt: Date.now()
+  };
+  if (pass) updates['groups/' + group + '/meta/password'] = pass;
+  updates['groups/' + group + '/members/' + currentUser.uid] = true;
+  updates['groups/' + group + '/users/' + currentUser.uid] = {
+    name: userProfile.name || 'مستخدم',
+    color: userProfile.color || randomColor(),
+    phone: userProfile.phone || '',
+    email: userProfile.email || '',
+    image: userProfile.image || ''
+  };
+  updates['users/' + currentUser.uid + '/groups/' + group] = true;
+  await set(ref(db), updates);
+
+  closeModal('createGroupModal');
+  switchGroup(group);
+  showToast('✅ تم إنشاء القروب: ' + group);
 }
 
 function openJoinGroupModal() {
@@ -703,7 +813,8 @@ async function joinGroup() {
   if (!group) { alert('اكتب اسم القروب'); return; }
 
   const metaSnap = await get(ref(db, 'groups/' + group + '/meta'));
-  const meta = metaSnap.exists() ? metaSnap.val() : {};
+  if (!metaSnap.exists()) { alert('هذا القروب غير موجود. تحقق من الاسم أو أنشئ قروباً جديداً.'); return; }
+  const meta = metaSnap.val();
   if (meta.password && meta.password !== pass) { alert('كلمة المرور غير صحيحة'); return; }
   if (meta.banned && meta.banned[currentUser.uid]) { alert('أنت ممنوع من الدخول'); return; }
 
@@ -718,12 +829,6 @@ async function joinGroup() {
   };
   updates['users/' + currentUser.uid + '/groups/' + group] = true;
   await set(ref(db), updates);
-
-  const metaSnap2 = await get(ref(db, 'groups/' + group + '/meta'));
-  const meta2 = metaSnap2.exists() ? metaSnap2.val() : {};
-  if (!meta2.host) {
-    await set(ref(db, 'groups/' + group + '/meta/host'), currentUser.uid);
-  }
 
   closeModal('joinGroupModal');
   switchGroup(group);
@@ -1282,6 +1387,7 @@ window.openDataModal = openDataModal;
 window.openSettingsModal = openSettingsModal;
 window.openMessagesModal = openMessagesModal;
 window.openCustomTypeModal = openCustomTypeModal;
+window.openCreateGroupModal = openCreateGroupModal;
 window.openJoinGroupModal = openJoinGroupModal;
 window.closeModal = closeModal;
 window.logout = logout;
@@ -1306,6 +1412,8 @@ window.showAuthScreen = showAuthScreen;
 window.backToLanding = backToLanding;
 window.toggleAuthMode = toggleAuthMode;
 window.authSubmit = authSubmit;
+window.signInWithGoogle = signInWithGoogle;
+window.createGroup = createGroup;
 window.joinGroup = joinGroup;
 window.leaveGroup = leaveGroup;
 
