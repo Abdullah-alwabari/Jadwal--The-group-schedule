@@ -1514,6 +1514,13 @@ function renderMessages() {
   }).join('');
   list.scrollTop = list.scrollHeight;
 }
+function cleanText(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/[^\w\s\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF.,!?؟،:;()\-_@#%&*+=\/\\|"'<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 async function sendMessage() {
   const locked = currentGroupData.meta && currentGroupData.meta.chatLocked;
