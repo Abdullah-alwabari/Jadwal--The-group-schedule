@@ -841,8 +841,9 @@ function applyLang(lang) {
   document.getElementById('langToggle').textContent = lang === 'ar' ? '🌐 EN' : '🌐 ع';
   if (currentUser) {
     document.getElementById('userName').textContent = cleanText((userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (lang === 'ar' ? 'مستخدم' : 'User'));
-    if (currentGroup) {
-      document.getElementById('userGroup').textContent = t('groupLabel') + cleanText(currentGroup);
+        if (currentGroup) {
+      const displayGroup = currentGroup.startsWith('فردي-') ? (cleanText(userProfile.name) || (lang === 'ar' ? 'مستخدم' : 'User')) : cleanText(currentGroup);
+      document.getElementById('userGroup').textContent = t('groupLabel') + displayGroup;
     }
   }
   if (currentUser && currentGroup) {
@@ -1049,17 +1050,15 @@ function renderGroupsList() {
     return;
   }
   let html = '';
-  groups.forEach(g => {
+    groups.forEach(g => {
     const active = g === currentGroup;
     const isInd = g.startsWith('فردي-');
+    const displayName = isInd ? (cleanText(userProfile.name) || (currentLang === 'ar' ? 'مستخدم' : 'User')) : cleanText(g);
     html += '<div class="group-item '+(active?'active':'')+'" onclick="window._switchGroup(\''+g+'\')">'+
       '<span class="gicon">'+(isInd?'👤':'📁')+'</span>'+
-      '<div class="gname">'+cleanText(g)+'</div>'+
+      '<div class="gname">'+displayName+'</div>'+
       '</div>';
   });
-  list.innerHTML = html;
-}
-
 function switchGroup(groupName) {
   currentGroup = groupName;
   currentGroupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
@@ -1080,7 +1079,7 @@ function switchGroup(groupName) {
       return;
     }
     document.getElementById('hostBadge').classList.toggle('hidden', !isHost());
-    document.getElementById('userGroup').textContent = t('groupLabel') + cleanText(currentGroup);
+    document.getElementById('userGroup').textContent = t('groupLabel') + (currentGroup.startsWith('فردي-') ? (cleanText(userProfile.name) || (currentLang === 'ar' ? 'مستخدم' : 'User')) : cleanText(currentGroup));
     render();
     renderCustomTypeButtons();
   });
