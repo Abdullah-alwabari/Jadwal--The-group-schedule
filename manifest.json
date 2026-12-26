@@ -2,7 +2,7 @@
   "name": "Jadwil — جدولة المواعيد",
   "short_name": "Jadwil",
   "description": "أداة خفيفة لجدولة مواعيد العائلة والأصدقاء مع تقويم مشترك ومزامنة فورية",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
