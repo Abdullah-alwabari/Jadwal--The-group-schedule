@@ -1049,9 +1049,8 @@ function renderGroupsList() {
     list.innerHTML = '<p style="color:var(--muted);font-size:12px">' + t('noGroupsShort') + '</p>';
     return;
   }
-}
   let html = '';
-    groups.forEach(g => {
+  groups.forEach(g => {
     const active = g === currentGroup;
     const isInd = g.startsWith('فردي-');
     const displayName = isInd ? (cleanText(userProfile.name) || (currentLang === 'ar' ? 'مستخدم' : 'User')) : cleanText(g);
@@ -1060,6 +1059,8 @@ function renderGroupsList() {
       '<div class="gname">'+displayName+'</div>'+
       '</div>';
   });
+  list.innerHTML = html;
+}
 function switchGroup(groupName) {
   currentGroup = groupName;
   currentGroupData = { members:{}, users:{}, events:{}, messages:{}, meta:{} };
