@@ -792,7 +792,26 @@ let individualGroupEnsured = false;
 
 function randomColor() { return PALETTE[Math.floor(Math.random()*PALETTE.length)]; }
 function fmt(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+
+// ============ تنظيف النصوص ============
+function cleanText(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/[^\w\s\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF.,!?؟،:;()\-_@#%&*+=\/\\|"'<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = cleanText(msg);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function isHost() { return currentGroupData.meta && currentGroupData.meta.host === currentUser.uid; }
 function isIndividualGroup() { return currentGroupData.meta && currentGroupData.meta.isIndividual; }
@@ -811,7 +830,7 @@ function applyLang(lang) {
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (key === 'hostNote') return; // handled by toggleCreateGroupFields
+    if (key === 'hostNote') return;
     el.innerHTML = t(key);
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
@@ -821,9 +840,9 @@ function applyLang(lang) {
 
   document.getElementById('langToggle').textContent = lang === 'ar' ? '🌐 EN' : '🌐 ع';
   if (currentUser) {
-    document.getElementById('userName').textContent = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (lang === 'ar' ? 'مستخدم' : 'User');
+    document.getElementById('userName').textContent = cleanText((userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (lang === 'ar' ? 'مستخدم' : 'User'));
     if (currentGroup) {
-      document.getElementById('userGroup').textContent = t('groupLabel') + currentGroup;
+      document.getElementById('userGroup').textContent = t('groupLabel') + cleanText(currentGroup);
     }
   }
   if (currentUser && currentGroup) {
@@ -839,7 +858,6 @@ function applyLang(lang) {
       document.getElementById('passNote').textContent = isHost() ? t('passNoteHost') : t('passNoteGuest');
     }
   }
-  // update createGroup note
   toggleCreateGroupFields();
 }
 
@@ -866,7 +884,7 @@ function toggleAuthMode() {
 async function authSubmit() {
   const email = document.getElementById('authEmail').value.trim();
   const password = document.getElementById('authPassword').value.trim();
-  const name = document.getElementById('authName').value.trim();
+  const name = cleanText(document.getElementById('authName').value);
   const errEl = document.getElementById('authError');
   errEl.textContent = '';
 
@@ -902,7 +920,7 @@ async function signInWithGoogle() {
     const userSnap = await get(ref(db, 'users/' + user.uid));
     if (!userSnap.exists()) {
       await set(ref(db, 'users/' + user.uid), {
-        name: user.displayName || (currentLang === 'ar' ? 'مستخدم' : 'User'),
+        name: cleanText(user.displayName || (currentLang === 'ar' ? 'مستخدم' : 'User')),
         email: user.email,
         color: randomColor(),
         phone: '',
@@ -956,7 +974,7 @@ async function ensureIndividualGroup() {
     };
     updates['groups/' + groupName + '/members/' + currentUser.uid] = true;
     updates['groups/' + groupName + '/users/' + currentUser.uid] = {
-      name: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
+      name: cleanText(userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User')),
       color: userProfile.color || randomColor(),
       phone: userProfile.phone || '',
       email: userProfile.email || '',
@@ -983,7 +1001,7 @@ function loadUserProfile() {
     if (snap.exists()) {
       userProfile = snap.val();
       userGroups = userProfile.groups || {};
-      const displayName = (userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (currentLang === 'ar' ? 'مستخدم' : 'User');
+      const displayName = cleanText((userProfile.name && userProfile.name !== currentUser.email) ? userProfile.name : (currentLang === 'ar' ? 'مستخدم' : 'User'));
       document.getElementById('userName').textContent = displayName;
       if (!individualGroupEnsured) {
         individualGroupEnsured = true;
@@ -997,7 +1015,7 @@ function loadUserProfile() {
       }
     } else {
       set(userRef, {
-        name: currentUser.displayName || (currentLang === 'ar' ? 'مستخدم' : 'User'),
+        name: cleanText(currentUser.displayName || (currentLang === 'ar' ? 'مستخدم' : 'User')),
         email: currentUser.email,
         color: randomColor(),
         phone: '',
@@ -1036,7 +1054,7 @@ function renderGroupsList() {
     const isInd = g.startsWith('فردي-');
     html += '<div class="group-item '+(active?'active':'')+'" onclick="window._switchGroup(\''+g+'\')">'+
       '<span class="gicon">'+(isInd?'👤':'📁')+'</span>'+
-      '<div class="gname">'+g+'</div>'+
+      '<div class="gname">'+cleanText(g)+'</div>'+
       '</div>';
   });
   list.innerHTML = html;
@@ -1062,7 +1080,7 @@ function switchGroup(groupName) {
       return;
     }
     document.getElementById('hostBadge').classList.toggle('hidden', !isHost());
-    document.getElementById('userGroup').textContent = t('groupLabel') + currentGroup;
+    document.getElementById('userGroup').textContent = t('groupLabel') + cleanText(currentGroup);
     render();
     renderCustomTypeButtons();
   });
@@ -1109,7 +1127,7 @@ function toggleCreateGroupFields() {
 }
 
 async function createGroup() {
-  const group = document.getElementById('createGroupName').value.trim();
+  const group = cleanText(document.getElementById('createGroupName').value);
   const type = document.getElementById('createGroupType').value;
   const pass = document.getElementById('createGroupPass').value.trim();
 
@@ -1135,7 +1153,7 @@ async function createGroup() {
   if (pass) updates['groups/' + group + '/meta/password'] = pass;
   updates['groups/' + group + '/members/' + currentUser.uid] = true;
   updates['groups/' + group + '/users/' + currentUser.uid] = {
-    name: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
+    name: cleanText(userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User')),
     color: userProfile.color || randomColor(),
     phone: userProfile.phone || '',
     email: userProfile.email || '',
@@ -1156,7 +1174,7 @@ function openJoinGroupModal() {
 }
 
 async function joinGroup() {
-  const group = document.getElementById('joinGroupName').value.trim();
+  const group = cleanText(document.getElementById('joinGroupName').value);
   const type = document.getElementById('joinGroupType').value;
   const pass = document.getElementById('joinGroupPass').value.trim();
   if (!group) { alert(t('alertEnterGroup')); return; }
@@ -1173,7 +1191,7 @@ async function joinGroup() {
   const updates = {};
   updates['groups/' + group + '/members/' + currentUser.uid] = true;
   updates['groups/' + group + '/users/' + currentUser.uid] = {
-    name: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
+    name: cleanText(userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User')),
     color: userProfile.color || randomColor(),
     phone: userProfile.phone || '',
     email: userProfile.email || '',
@@ -1244,8 +1262,8 @@ function compressImage(dataUrl, maxW, maxH, quality, cb) {
 async function saveData() {
   const updated = {
     ...userProfile,
-    phone: document.getElementById('dataPhone').value.trim(),
-    email: document.getElementById('dataEmail').value.trim(),
+    phone: cleanText(document.getElementById('dataPhone').value),
+    email: cleanText(document.getElementById('dataEmail').value),
     image: tempImage,
     color: document.getElementById('dataColor').value
   };
@@ -1305,7 +1323,7 @@ function renderHostMembers() {
     const u = currentGroupData.users[uid] || {};
     html += '<div class="member-control">'+
       '<div class="color-dot" style="background:'+(u.color||'#3b82f6')+'"></div>'+
-      '<div class="name">'+(u.name||uid)+'</div>'+
+      '<div class="name">'+cleanText(u.name||uid)+'</div>'+
       '<button type="button" class="danger" onclick="kickMember(\''+uid+'\')">'+t('kick')+'</button>'+
       '<button type="button" class="secondary" onclick="banMember(\''+uid+'\')">'+t('ban')+'</button>'+
       '</div>';
@@ -1374,7 +1392,7 @@ function showSubTypes(type) {
   }
   const subs = SUB_TYPES[type] || [];
   if (!subs.length) { openEventModal(type); return; }
-  panel.innerHTML = subs.map(s => '<button type="button" class="sub-btn" onclick="window._pickSub(\'' + s + '\')">' + s + '</button>').join('');
+  panel.innerHTML = subs.map(s => '<button type="button" class="sub-btn" onclick="window._pickSub(\'' + s + '\')">' + cleanText(s) + '</button>').join('');
   panel.dataset.current = type;
   panel.classList.remove('hidden');
   document.querySelectorAll('.type-btn').forEach(b => { b.classList.toggle('active', b.dataset.type === type); });
@@ -1393,7 +1411,7 @@ function openCustomTypeModal() {
   document.getElementById('customTypeModal').classList.remove('hidden');
 }
 async function addCustomType() {
-  const name = document.getElementById('customTypeInput').value.trim();
+  const name = cleanText(document.getElementById('customTypeInput').value);
   if (!name) { alert(t('alertCustomTypeName')); return; }
   const id = 'custom-' + Date.now();
   await set(ref(db, 'groups/' + currentGroup + '/meta/customTypes/' + id), { name, by: currentUser.uid });
@@ -1410,7 +1428,7 @@ function renderCustomTypeButtons() {
     btn.className = 'type-btn';
     btn.dataset.type = ct.name;
     btn.dataset.custom = '1';
-    btn.textContent = '⭐ ' + ct.name;
+    btn.textContent = '⭐ ' + cleanText(ct.name);
     btn.onclick = () => openEventModal(ct.name, ct.name);
     container.appendChild(btn);
   });
@@ -1429,7 +1447,7 @@ function renderCustomTypeButtons() {
 
 function openEventModal(type, subType) {
   document.getElementById('evDate').value = fmt(new Date());
-  document.getElementById('evTitle').value = subType ? subType : (type || '');
+  document.getElementById('evTitle').value = subType ? cleanText(subType) : (type ? cleanText(type) : '');
   document.getElementById('evTime').value = '';
   document.getElementById('evPlace').value = '';
   document.getElementById('evDesc').value = '';
@@ -1439,7 +1457,7 @@ function openEventModal(type, subType) {
     if (exists) select.value = type;
     else {
       const opt = document.createElement('option');
-      opt.value = type; opt.textContent = '⭐ ' + type;
+      opt.value = type; opt.textContent = '⭐ ' + cleanText(type);
       select.appendChild(opt);
       select.value = type;
     }
@@ -1456,18 +1474,18 @@ function openEventModalFromDay() {
   document.getElementById('eventModal').classList.remove('hidden');
 }
 async function addEvent() {
-  const title = document.getElementById('evTitle').value.trim();
+  const title = cleanText(document.getElementById('evTitle').value);
   const type = document.getElementById('evType').value;
   const date = document.getElementById('evDate').value;
   const time = document.getElementById('evTime').value;
-  const place = document.getElementById('evPlace').value.trim();
-  const desc = document.getElementById('evDesc').value.trim();
+  const place = cleanText(document.getElementById('evPlace').value);
+  const desc = cleanText(document.getElementById('evDesc').value);
   if (!title || !date || !time) { alert(t('alertFillTitleDate')); return; }
   const ev = {
     id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
     title, type, date, time, place, desc,
     by: currentUser.uid,
-    byName: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'),
+    byName: cleanText(userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User')),
     color: userProfile.color || '#3b82f6',
     createdAt: Date.now()
   };
@@ -1508,29 +1526,21 @@ function renderMessages() {
     const d = new Date(m.createdAt);
     const time = d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
     const bubbleClass = isMe ? 'me' : 'other';
-    const senderHtml = isMe ? '' : '<div class="sender" style="color:'+color+'">'+(m.byName||'')+'</div>';
+    const senderHtml = isMe ? '' : '<div class="sender" style="color:'+color+'">'+cleanText(m.byName||'')+'</div>';
     return '<div class="chat-bubble '+bubbleClass+'">'+senderHtml+
       '<div>'+escapeHtml(m.text)+'</div><div class="time">'+time+'</div></div>';
   }).join('');
   list.scrollTop = list.scrollHeight;
 }
-function cleanText(s) {
-  if (!s) return '';
-  return String(s)
-    .replace(/[^\w\s\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF.,!?؟،:;()\-_@#%&*+=\/\\|"'<>]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 async function sendMessage() {
   const locked = currentGroupData.meta && currentGroupData.meta.chatLocked;
   if (locked && !isHost()) { alert(t('alertChatLocked')); return; }
   const input = document.getElementById('msgInput');
-  const text = input.value.trim();
+  const text = cleanText(input.value);
   if (!text) return;
   const id = Date.now() + '-' + Math.random().toString(36).slice(2,7);
   await set(ref(db, 'groups/' + currentGroup + '/messages/' + id), {
-    by: currentUser.uid, byName: userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User'), text, createdAt: Date.now()
+    by: currentUser.uid, byName: cleanText(userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User')), text, createdAt: Date.now()
   });
   input.value = '';
   renderMessages();
@@ -1576,10 +1586,10 @@ function renderMembers() {
     const isTheHost = currentGroupData.meta && currentGroupData.meta.host === uid;
     const avatar = u.image
       ? '<div class="avatar" style="background:'+u.color+'"><img src="'+u.image+'" alt=""></div>'
-      : '<div class="avatar" style="background:'+u.color+'">'+(u.name||'؟').charAt(0)+'</div>';
+      : '<div class="avatar" style="background:'+u.color+'">'+cleanText((u.name||'؟')).charAt(0)+'</div>';
     html += '<div class="member">'+avatar+
-      '<div class="info"><div class="name">'+(u.name||'')+(isMe?t('you'):'')+(isTheHost?' <span class="host-badge">'+t('host')+'</span>':'')+'</div>'+
-      '<div class="email">'+(u.email||u.phone||'')+'</div></div>'+
+      '<div class="info"><div class="name">'+cleanText(u.name||'')+(isMe?t('you'):'')+(isTheHost?' <span class="host-badge">'+t('host')+'</span>':'')+'</div>'+
+      '<div class="email">'+cleanText(u.email||u.phone||'')+'</div></div>'+
       '<div class="color-dot" style="background:'+u.color+'"></div></div>';
   });
   list.innerHTML = html;
@@ -1613,7 +1623,7 @@ function renderMonth() {
     const isToday = ds === todayStr;
     html += '<div class="day-cell '+(isToday?'today':'')+'" onclick="window._openDay(\''+ds+'\')">';
     html += '<div class="num">'+d+'</div>';
-    evs.slice(0,3).forEach(e => { html += '<div class="ev" style="background:'+e.color+'" title="'+e.title+'">'+e.time+' '+e.title+'</div>'; });
+    evs.slice(0,3).forEach(e => { html += '<div class="ev" style="background:'+e.color+'" title="'+cleanText(e.title)+'">'+e.time+' '+cleanText(e.title)+'</div>'; });
     if (evs.length > 3) html += '<div style="font-size:10px;color:var(--muted);margin-top:2px">+'+(evs.length-3)+'</div>';
     html += '</div>';
   }
@@ -1636,7 +1646,7 @@ function renderMonth() {
   }
 }
 function sideEvent(e, dateLabel) {
-  return '<div class="side-event" style="border-right-color:'+e.color+'"><div class="t">'+e.title+'</div><div class="m">'+dateLabel+' • '+e.time+(e.place?' • 📍 '+e.place:'')+'</div></div>';
+  return '<div class="side-event" style="border-right-color:'+e.color+'"><div class="t">'+cleanText(e.title)+'</div><div class="m">'+dateLabel+' • '+e.time+(e.place?' • 📍 '+cleanText(e.place):'')+'</div></div>';
 }
 
 function renderWeek() {
@@ -1658,7 +1668,7 @@ function renderWeek() {
     const isToday = ds === todayStr;
     html += '<div class="week-col '+(isToday?'today':'')+'" onclick="window._goDay(\''+ds+'\')">';
     html += '<div class="day-head"><div>'+days[i]+'</div><div class="dnum">'+d.getDate()+'</div></div>';
-    evs.forEach(e => { html += '<div class="ev" style="background:'+e.color+'"><div class="time">'+e.time+'</div><div>'+e.title+'</div></div>'; });
+    evs.forEach(e => { html += '<div class="ev" style="background:'+e.color+'"><div class="time">'+e.time+'</div><div>'+cleanText(e.title)+'</div></div>'; });
     html += '</div>';
   }
   html += '</div>';
@@ -1704,8 +1714,8 @@ function renderDay() {
     evs.forEach(e => {
       const evHour = parseInt(e.time.split(':')[0]);
       if (evHour === h) {
-        html += '<div class="ev" style="background:'+e.color+'"><strong>'+e.title+'</strong>'+
-          '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+(e.byName||'')+'</div></div>';
+        html += '<div class="ev" style="background:'+e.color+'"><strong>'+cleanText(e.title)+'</strong>'+
+          '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+cleanText(e.place):'')+' • 👤 '+cleanText(e.byName||'')+'</div></div>';
       }
     });
     if (isToday && Math.floor(nowHour) === h) {
@@ -1740,9 +1750,9 @@ function openDayModal(dateStr) {
     evs.forEach(e => {
       const canDelete = e.by === currentUser.uid;
       html += '<div class="event-item" style="border-right-color:'+e.color+'">'+
-        '<strong>'+e.title+'</strong>'+
-        '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+e.place:'')+' • 👤 '+(e.byName||'')+'</div>'+
-        (e.desc ? '<div class="desc">📝 '+e.desc+'</div>' : '')+
+        '<strong>'+cleanText(e.title)+'</strong>'+
+        '<div class="meta">🕐 '+e.time+(e.place?' • 📍 '+cleanText(e.place):'')+' • 👤 '+cleanText(e.byName||'')+'</div>'+
+        (e.desc ? '<div class="desc">📝 '+cleanText(e.desc)+'</div>' : '')+
         (canDelete ? '<button type="button" class="del" onclick="window._delEvent(\''+e.id+'\')">'+t('delete')+'</button>' : '')+
         '</div>';
     });
