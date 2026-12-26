@@ -1049,6 +1049,7 @@ function renderGroupsList() {
     list.innerHTML = '<p style="color:var(--muted);font-size:12px">' + t('noGroupsShort') + '</p>';
     return;
   }
+}
   let html = '';
     groups.forEach(g => {
     const active = g === currentGroup;
