@@ -799,6 +799,7 @@ let unsubUser = null;
 let currentTheme = 'dark';
 let authMode = 'login';
 let individualGroupEnsured = false;
+let pendingGroup = null;
 
 function randomColor() { return PALETTE[Math.floor(Math.random()*PALETTE.length)]; }
 function fmt(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -958,6 +959,11 @@ onAuthStateChanged(auth, (user) => {
     document.getElementById('authScreen').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
     loadUserProfile();
+    if (pendingGroup) {
+      setTimeout(() => {
+        autoJoinPendingGroup();
+      }, 1500);
+    }
   } else {
     currentUser = null;
     userProfile = {};
@@ -1004,7 +1010,58 @@ async function ensureIndividualGroup() {
     }
   }
 }
+async function autoJoinPendingGroup() {
+  if (!pendingGroup || !currentUser) return;
+  const group = pendingGroup;
+  pendingGroup = null;
 
+  const userGroupsSnap = await get(ref(db, 'users/' + currentUser.uid + '/groups'));
+  const groups = userGroupsSnap.exists() ? userGroupsSnap.val() : {};
+  if (groups[group]) {
+    switchGroup(group);
+    showToast(t('toastGroupJoined') + group);
+    return;
+  }
+
+  const metaSnap = await get(ref(db, 'groups/' + group + '/meta'));
+  if (!metaSnap.exists()) {
+    document.getElementById('joinGroupName').value = group;
+    document.getElementById('joinGroupModal').classList.remove('hidden');
+    return;
+  }
+  const meta = metaSnap.val();
+
+  if (meta.isIndividual) {
+    alert(t('alertCannotJoinIndividual'));
+    return;
+  }
+
+  if (meta.password) {
+    document.getElementById('joinGroupName').value = group;
+    document.getElementById('joinGroupModal').classList.remove('hidden');
+    return;
+  }
+
+  if (meta.banned && meta.banned[currentUser.uid]) {
+    alert(t('alertBanned'));
+    return;
+  }
+
+  const updates = {};
+  updates['groups/' + group + '/members/' + currentUser.uid] = true;
+  updates['groups/' + group + '/users/' + currentUser.uid] = {
+    name: cleanText(userProfile.name || (currentLang === 'ar' ? 'مستخدم' : 'User')),
+    color: userProfile.color || randomColor(),
+    phone: userProfile.phone || '',
+    email: userProfile.email || '',
+    image: userProfile.image || ''
+  };
+  updates['users/' + currentUser.uid + '/groups/' + group] = true;
+  await update(ref(db), updates);
+
+  switchGroup(group);
+  showToast(t('toastGroupJoined') + group);
+}
 function loadUserProfile() {
   if (unsubUser) unsubUser();
   const userRef = ref(db, 'users/' + currentUser.uid);
@@ -1812,6 +1869,7 @@ window.leaveGroup = leaveGroup;
 window.toggleLang = toggleLang;
 window.toggleCreateGroupFields = toggleCreateGroupFields;
 window.ensureIndividualGroup = ensureIndividualGroup;
+window.autoJoinPendingGroup = autoJoinPendingGroup;
 
 window.addEventListener('load', () => {
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
@@ -1825,10 +1883,15 @@ window.addEventListener('load', () => {
     applyLang(savedLang || 'ar');
   } catch(e) { applyLang('ar'); }
 
-  const params = new URLSearchParams(location.search);
+   const params = new URLSearchParams(location.search);
   const groupFromUrl = params.get('group');
   if (groupFromUrl) {
+    pendingGroup = groupFromUrl;
     document.getElementById('joinGroupName').value = groupFromUrl;
+    if (!currentUser) {
+      document.getElementById('landingPage').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
   }
 });
 </script>
