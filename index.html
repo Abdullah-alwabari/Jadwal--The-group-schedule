@@ -164,6 +164,66 @@ button.danger{background:var(--danger)}
 .lang-toggle{position:fixed;top:16px;left:16px;width:auto;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);z-index:50;font-size:14px}
 .lang-toggle:hover{background:rgba(255,255,255,0.2)}
 body.ltr{direction:ltr}
+/* ============ Landing Upgrade ============ */
+.landing-wrapper{position:relative;min-height:100vh;overflow:hidden;background:#0a0e1a;display:flex;align-items:center;justify-content:center;padding:40px 20px;margin:-16px;border-radius:24px}
+.bg-aurora{position:absolute;inset:-30%;background:radial-gradient(circle at 20% 30%,rgba(59,130,246,0.35),transparent 45%),radial-gradient(circle at 80% 70%,rgba(168,85,247,0.3),transparent 45%),radial-gradient(circle at 50% 90%,rgba(14,165,233,0.25),transparent 50%);filter:blur(80px);animation:auroraMove 18s ease-in-out infinite;pointer-events:none}
+@keyframes auroraMove{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-4%,4%) scale(1.08)}66%{transform:translate(4%,-4%) scale(.96)}}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.06) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);pointer-events:none}
+.bg-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bg-particles .particle{position:absolute;background:rgba(96,165,250,.8);border-radius:50%;box-shadow:0 0 10px rgba(96,165,250,.9);animation:particleFloat linear infinite;bottom:-10px}
+@keyframes particleFloat{0%{transform:translateY(0) scale(.5);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-110vh) scale(1.2);opacity:0}}
+.landing-content{position:relative;z-index:1;max-width:900px;width:100%;text-align:center}
+.hero{margin-bottom:48px}
+.landing-logo-wrap{position:relative;display:inline-block;margin-bottom:8px}
+.landing-logo-glow{position:absolute;inset:-20px;background:radial-gradient(circle,rgba(59,130,246,.5),transparent 70%);filter:blur(20px);animation:pulseGlow 3s ease-in-out infinite;border-radius:50%}
+@keyframes pulseGlow{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+.landing-logo{position:relative;font-size:72px;margin-bottom:8px;animation:float 3s ease-in-out infinite;z-index:1}
+.landing-title{font-size:56px;font-weight:900;margin:0 0 16px;line-height:1.1}
+.title-gradient{background:linear-gradient(135deg,#60a5fa 0%,#3b82f6 30%,#a855f7 60%,#ec4899 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradientShift 4s ease-in-out infinite}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.landing-subtitle{font-size:19px;color:#94a3b8;margin:0 auto 36px;line-height:1.7;max-width:600px}
+.landing-cta{position:relative;padding:20px 64px;font-size:19px;font-weight:700;border-radius:50px;background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;color:#fff;cursor:pointer;transition:all .3s;box-shadow:0 10px 40px rgba(59,130,246,.5);width:auto;margin-bottom:24px;overflow:hidden;animation:ctaPulse 2.5s ease-in-out infinite}
+@keyframes ctaPulse{0%,100%{box-shadow:0 10px 40px rgba(59,130,246,.5)}50%{box-shadow:0 10px 60px rgba(59,130,246,.8),0 0 0 8px rgba(59,130,246,.1)}}
+.landing-cta::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transition:left .6s}
+.landing-cta:hover::before{left:100%}
+.landing-cta:hover{transform:translateY(-3px) scale(1.03)}
+.hero-badges{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-badge{background:rgba(30,41,59,.6);backdrop-filter:blur(10px);border:1px solid rgba(59,130,246,.25);padding:8px 16px;border-radius:50px;font-size:13px;color:#cbd5e1;display:inline-flex;align-items:center;gap:6px}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:48px;width:100%}
+.feature-card{position:relative;background:rgba(30,41,59,.5);backdrop-filter:blur(12px);border:1px solid rgba(59,130,246,.2);padding:28px 18px;border-radius:18px;text-align:center;transition:all .4s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.feature-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(59,130,246,.18),transparent 60%);opacity:0;transition:opacity .4s;pointer-events:none}
+.feature-card:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(59,130,246,.6);box-shadow:0 20px 40px rgba(59,130,246,.25)}
+.feature-card:hover::before{opacity:1}
+.feature-card .feature-icon{font-size:42px;margin-bottom:14px;display:inline-block;transition:transform .4s}
+.feature-card:hover .feature-icon{transform:scale(1.2) rotate(-8deg)}
+.feature-card h3{font-size:17px;margin:0 0 8px;color:#f1f5f9}
+.feature-card p{font-size:13px;color:#94a3b8;margin:0;line-height:1.6}
+.section-title{font-size:32px;font-weight:800;text-align:center;margin:0 0 32px;background:linear-gradient(135deg,#60a5fa,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.steps-section{margin-bottom:48px;width:100%}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.step-card{position:relative;background:rgba(30,41,59,.5);backdrop-filter:blur(12px);border:1px solid rgba(59,130,246,.2);padding:32px 20px 24px;border-radius:18px;text-align:center;transition:all .3s}
+.step-card:hover{border-color:rgba(59,130,246,.5);transform:translateY(-4px)}
+.step-num{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#a855f7);color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(59,130,246,.5)}
+.step-icon{font-size:40px;margin:8px 0 12px}
+.step-card h3{font-size:16px;margin:0 0 6px;color:#f1f5f9}
+.step-card p{font-size:13px;color:#94a3b8;margin:0}
+.about-card{background:rgba(30,41,59,.5);backdrop-filter:blur(12px);border:1px solid rgba(59,130,246,.2);padding:32px;border-radius:20px;text-align:right;width:100%;max-width:640px;margin:0 auto 32px}
+.about-card h3{color:#60a5fa;font-size:22px;margin:0 0 20px;display:flex;align-items:center;gap:10px}
+.about-card .about-item{display:flex;align-items:center;gap:14px;padding:12px 0;font-size:15px;border-bottom:1px solid rgba(51,65,85,.5)}
+.about-card .about-item:last-of-type{border-bottom:none}
+.about-card .about-icon{font-size:22px;flex-shrink:0}
+.about-card .about-item a{color:#60a5fa;text-decoration:none;transition:.2s}
+.about-card .about-item a:hover{text-decoration:underline}
+.about-card .bold-note{font-weight:700;color:#60a5fa;background:rgba(59,130,246,.1);padding:14px 18px;border-radius:12px;border-right:4px solid #3b82f6;margin-top:16px;font-size:14px}
+.landing-footer{margin-top:32px;color:#64748b;font-size:13px;text-align:center}
+body.light .landing-wrapper{background:#f8fafc}
+body.light .landing-subtitle{color:#475569}
+body.light .hero-badge{background:rgba(255,255,255,.8);border-color:rgba(59,130,246,.3);color:#334155}
+body.light .feature-card,body.light .step-card,body.light .about-card{background:rgba(255,255,255,.85);border-color:rgba(59,130,246,.25)}
+body.light .feature-card h3,body.light .step-card h3{color:#0f172a}
+body.light .feature-card p,body.light .step-card p{color:#475569}
+body.light .landing-footer{color:#64748b}
+@media(max-width:640px){.landing-title{font-size:40px}.landing-logo{font-size:56px}.landing-cta{padding:16px 44px;font-size:17px}.section-title{font-size:26px}.steps-grid{grid-template-columns:1fr}}
 </style>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
@@ -181,16 +241,32 @@ body.ltr{direction:ltr}
 
 <div id="landingPage">
   <div class="landing-wrapper">
+    <div class="bg-aurora"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="bgParticles"></div>
+
     <div class="landing-content">
-      <div class="landing-logo">📅</div>
-      <h1 class="landing-title">Jadwil</h1>
-      <p class="landing-subtitle" data-i18n="subtitle">
-        أداة خفيفة لجدولة مواعيد العائلة والأصدقاء<br>
-        تقويم مشترك • مزامنة فورية • دردشة جماعية
-      </p>
-      <button type="button" class="landing-cta" onclick="showAuthScreen()" data-i18n="loginBtn">
-        🚀 تسجيل الدخول
-      </button>
+      <div class="hero">
+        <div class="landing-logo-wrap">
+          <div class="landing-logo-glow"></div>
+          <div class="landing-logo">📅</div>
+        </div>
+        <h1 class="landing-title">
+          <span class="title-gradient">Jadwil</span>
+        </h1>
+        <p class="landing-subtitle" data-i18n="subtitle">
+          أداة خفيفة لجدولة مواعيد العائلة والأصدقاء<br>
+          تقويم مشترك • مزامنة فورية • دردشة جماعية
+        </p>
+        <button type="button" class="landing-cta" onclick="showAuthScreen()" data-i18n="loginBtn">
+          🚀 تسجيل الدخول
+        </button>
+        <div class="hero-badges">
+          <span class="hero-badge">⚡ <span data-i18n="badge1">مزامنة فورية</span></span>
+          <span class="hero-badge">🔒 <span data-i18n="badge2">مجاني وآمن</span></span>
+          <span class="hero-badge">📱 <span data-i18n="badge3">يعمل على كل الأجهزة</span></span>
+        </div>
+      </div>
 
       <div class="features-grid">
         <div class="feature-card">
@@ -215,15 +291,43 @@ body.ltr{direction:ltr}
         </div>
       </div>
 
+      <div class="steps-section">
+        <h2 class="section-title" data-i18n="howItWorksTitle">كيف يعمل؟</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-icon">👤</div>
+            <h3 data-i18n="step1Title">سجّل دخولك</h3>
+            <p data-i18n="step1Desc">بالإيميل أو حساب جوجل</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-icon">📁</div>
+            <h3 data-i18n="step2Title">أنشئ قروب</h3>
+            <p data-i18n="step2Desc">للأهل، الأصدقاء، أو لنفسك</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-icon">📅</div>
+            <h3 data-i18n="step3Title">أضف موعداً</h3>
+            <p data-i18n="step3Desc">والجميع سيرى الموعد فوراً</p>
+          </div>
+        </div>
+      </div>
+
       <div class="about-card">
         <h3 data-i18n="aboutTitle">📌 About Us</h3>
         <div class="about-item">
-  <span class="about-icon">📞</span>
-  <strong dir="ltr">056 335 4145</strong>
-</div>
+          <span class="about-icon">📞</span>
+          <strong dir="ltr">056 335 4145</strong>
+        </div>
+        <div class="about-item">
+          <span class="about-icon">📧</span>
+          <strong dir="ltr">Abadi14.alwabari14@outlook.com</strong>
+        </div>
         <div class="about-item">
           <span class="about-icon">🔗</span>
-          <a href="https://github.com/Abdullah-alwabari" target="_blank">
+          <a href="https://github.com/Abdullah-alwabari" target="_blank" dir="ltr">
             github.com/Abdullah-alwabari
           </a>
         </div>
@@ -238,7 +342,6 @@ body.ltr{direction:ltr}
     </div>
   </div>
 </div>
-
 <div id="authScreen" class="hidden">
   <div class="card" style="max-width:420px;margin:40px auto;">
     <h2 id="authTitle" data-i18n="authTitleLogin">تسجيل الدخول</h2>
@@ -560,6 +663,16 @@ const SUB_TYPES = {
 const I18N = {
   ar: {
     subtitle: 'أداة خفيفة لجدولة مواعيد العائلة والأصدقاء<br>تقويم مشترك • مزامنة فورية • دردشة جماعية',
+    badge1: 'مزامنة فورية',
+    badge2: 'مجاني وآمن',
+    badge3: 'يعمل على كل الأجهزة',
+    howItWorksTitle: 'كيف يعمل؟',
+    step1Title: 'سجّل دخولك',
+    step1Desc: 'بالإيميل أو حساب جوجل',
+    step2Title: 'أنشئ قروب',
+    step2Desc: 'للأهل، الأصدقاء، أو لنفسك',
+    step3Title: 'أضف موعداً',
+    step3Desc: 'والجميع سيرى الموعد فوراً',
     loginBtn: '🚀 تسجيل الدخول',
     feat1Title: 'تقويم مشترك', feat1Desc: 'كل الأعضاء يشوفون نفس المواعيد',
     feat2Title: 'مزامنة فورية', feat2Desc: 'أي موعد يظهر عند الكل مباشرة',
@@ -669,7 +782,17 @@ const I18N = {
     passNoteGuest: 'كلمة المرور تُدار من قبل الهوست فقط.'
   },
   en: {
-    subtitle: 'A lightweight tool for scheduling family and friends hangouts<br>Shared calendar • Real-time sync • Group chat',
+   subtitle: 'A lightweight tool for scheduling family and friends hangouts<br>Shared calendar • Real-time sync • Group chat',
+    badge1: 'Real-time sync',
+    badge2: 'Free & secure',
+    badge3: 'Works on all devices',
+    howItWorksTitle: 'How it works?',
+    step1Title: 'Sign in',
+    step1Desc: 'With email or Google account',
+    step2Title: 'Create a group',
+    step2Desc: 'For family, friends, or yourself',
+    step3Title: 'Add an event',
+    step3Desc: 'Everyone will see it instantly',
     loginBtn: '🚀 Login',
     feat1Title: 'Shared Calendar', feat1Desc: 'All members see the same events',
     feat2Title: 'Real-time Sync', feat2Desc: 'Any event appears instantly for everyone',
@@ -1866,8 +1989,29 @@ window.toggleLang = toggleLang;
 window.toggleCreateGroupFields = toggleCreateGroupFields;
 window.ensureIndividualGroup = ensureIndividualGroup;
 window.autoJoinPendingGroup = autoJoinPendingGroup;
-
+function initLandingEffects() {
+  const container = document.getElementById('bgParticles');
+  if (container) {
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.width = p.style.height = (Math.random() * 3 + 2) + 'px';
+      p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      container.appendChild(p);
+    }
+  }
+  document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--x', ((e.clientX - rect.left) / rect.width * 100) + '%');
+      card.style.setProperty('--y', ((e.clientY - rect.top) / rect.height * 100) + '%');
+    });
+  });
+}
 window.addEventListener('load', () => {
+  initLandingEffects();
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
   try {
     const savedTheme = localStorage.getItem('family_schedule_theme');
