@@ -163,6 +163,10 @@ button.danger{background:var(--danger)}
 .google-btn:hover{background:#f8f9fa}
 .lang-toggle{position:fixed;top:16px;left:16px;width:auto;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);z-index:50;font-size:14px}
 .lang-toggle:hover{background:rgba(255,255,255,0.2)}
+.theme-toggle{position:fixed;top:16px;right:16px;width:auto;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);z-index:50;font-size:16px;cursor:pointer;transition:.2s}
+.theme-toggle:hover{background:rgba(255,255,255,0.2);transform:scale(1.05)}
+body.light .theme-toggle{background:rgba(0,0,0,0.05);border-color:rgba(0,0,0,0.1);color:#0f172a}
+body.light .theme-toggle:hover{background:rgba(0,0,0,0.1)}
 body.ltr{direction:ltr}
 /* ============ Landing Upgrade ============ */
 .landing-wrapper{position:relative;min-height:100vh;overflow:hidden;background:#0a0e1a;display:flex;align-items:center;justify-content:center;padding:40px 20px;margin:-16px;border-radius:24px}
@@ -241,6 +245,7 @@ body.light .landing-footer{color:#64748b}
 
 <div id="landingPage">
   <div class="landing-wrapper">
+    <button type="button" class="theme-toggle" id="landingThemeToggle" onclick="toggleLandingTheme()" title="Toggle theme">🌙</button>
     <div class="bg-aurora"></div>
     <div class="bg-grid"></div>
     <div class="bg-particles" id="bgParticles"></div>
@@ -994,6 +999,17 @@ function applyLang(lang) {
 
 function toggleLang() {
   applyLang(currentLang === 'ar' ? 'en' : 'ar');
+}
+function toggleLandingTheme() {
+  const current = document.body.classList.contains('light') ? 'light' : 'dark';
+  const next = current === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+  updateLandingThemeBtn();
+}
+function updateLandingThemeBtn() {
+  const btn = document.getElementById('landingThemeToggle');
+  if (!btn) return;
+  btn.textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
 }
 
 function showAuthScreen() {
@@ -1986,6 +2002,7 @@ window.createGroup = createGroup;
 window.joinGroup = joinGroup;
 window.leaveGroup = leaveGroup;
 window.toggleLang = toggleLang;
+window.toggleLandingTheme = toggleLandingTheme;
 window.toggleCreateGroupFields = toggleCreateGroupFields;
 window.ensureIndividualGroup = ensureIndividualGroup;
 window.autoJoinPendingGroup = autoJoinPendingGroup;
@@ -2012,6 +2029,7 @@ function initLandingEffects() {
 }
 window.addEventListener('load', () => {
   initLandingEffects();
+  updateLandingThemeBtn();
   document.getElementById('imgFile').addEventListener('change', onImagePicked);
   try {
     const savedTheme = localStorage.getItem('family_schedule_theme');
